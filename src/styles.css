@@ -362,6 +362,12 @@ html[lang="en"] .alish-home > section > div.grid > button > span {
   border-radius: 8px;
 }
 
+.alish-home .animate-listing > div:first-child,
+.alish-home .home-listings > div.flex > div:first-child {
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+
 .alish-home .animate-listing > div:first-child button {
   width: 36px;
   height: 36px;
@@ -375,11 +381,27 @@ html[lang="en"] .alish-home > section > div.grid > button > span {
 }
 
 .alish-home .animate-listing > div:last-child {
-  padding: 12px;
-  gap: 8px;
+  position: relative;
+  padding: 10px;
+  gap: 6px;
+  min-height: 90px;
+}
+
+.alish-home .animate-listing > div:last-child > div:first-child {
+  position: absolute;
+  inset-inline-start: 8px;
+  inset-inline-end: 8px;
+  top: -8px;
+  transform: translateY(-100%);
+  pointer-events: none;
 }
 
 .alish-home .animate-listing > div:last-child > div:first-child > span {
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 8px;
+  color: var(--primary-foreground);
+  background: var(--primary);
   font-size: 17px;
   font-weight: 800;
   line-height: 1.3;
@@ -393,12 +415,13 @@ html[lang="en"] .alish-home > section > div.grid > button > span {
   font-weight: 600;
   line-height: 1.5;
   min-height: 39px;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
 .alish-home .animate-listing > div:last-child > div:last-child {
   gap: 4px;
-  padding-top: 10px;
+  padding-top: 4px;
   font-family: var(--font-sans);
   font-size: 10px;
   line-height: 1.5;
@@ -415,7 +438,7 @@ html[lang="en"] .alish-home > section > div.grid > button > span {
   }
 
   .alish-home .animate-listing > div:last-child {
-    padding: 14px;
+    padding: 10px;
   }
 
   .alish-home .animate-listing > div:last-child > div:last-child {
