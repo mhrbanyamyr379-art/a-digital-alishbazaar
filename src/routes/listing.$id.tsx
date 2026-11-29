@@ -20,6 +20,7 @@ import { useFavoriteIds, useToggleFavorite } from "@/hooks/useFavorites";
 import { ListingCard } from "@/components/ListingCard";
 import { useStartChat } from "@/hooks/useStartChat";
 import { cn } from "@/lib/utils";
+import { getDiscount } from "@/lib/discount";
 import { useShare } from "@/hooks/useShare";
 import { shareData } from "@/lib/share";
 
@@ -135,7 +136,7 @@ type ListingRow = Database["public"]["Tables"]["listings"]["Row"] & {
 
 /** Columns any visitor may read. Seller contact numbers are signed-in only. */
 const PUBLIC_LISTING_COLS =
-  "id,seller_id,title,description,price,currency,negotiable,category,subcategory,custom_subcategory,condition,province,city,status,view_count,is_featured,created_at,updated_at,contact_method,tags,published_at,expires_at,favorites_count";
+  "id,seller_id,title,description,price,original_price,currency,negotiable,category,subcategory,custom_subcategory,condition,province,city,status,view_count,is_featured,created_at,updated_at,contact_method,tags,published_at,expires_at,favorites_count";
 
 async function fetchListing(id: string) {
   const isAuthed = !!(await supabase.auth.getSession()).data.session;
@@ -297,6 +298,7 @@ function ListingDetail() {
     phone: string | null;
   } | null;
 
+  const discountInfo = getDiscount(Number(l.price), (l.original_price as number | null) ?? null);
   const listingPhone = (l.contact_phone as string | null) ?? seller?.phone ?? null;
   const listingWhatsapp =
     (l.contact_whatsapp as string | null) ?? (l.contact_phone as string | null) ?? seller?.phone ?? null;
@@ -358,7 +360,20 @@ function ListingDetail() {
 
       {/* Info */}
       <div className="px-4 pt-3">
-        <div className="font-display text-2xl font-black tracking-tight">
+        {discountInfo && (
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <span className="text-sm text-muted-foreground line-through" dir="ltr">
+              {formatPrice(discountInfo.original, l.currency, lang)}
+            </span>
+            <span className="rounded-full bg-destructive px-2.5 py-0.5 text-xs font-black text-destructive-foreground">
+              {toLocalDigits(discountInfo.percent, lang)}٪ {t("discountOff")}
+            </span>
+            <span className="text-xs font-bold text-primary">
+              {t("discountSaveA")} {formatPrice(discountInfo.saved, l.currency, lang)} {t("discountSaveB")}
+            </span>
+          </div>
+        )}
+        <div className={cn("font-display text-2xl font-black tracking-tight", discountInfo && "text-primary")}>
           {formatPrice(Number(l.price), l.currency, lang)}
           {l.negotiable && (
             <span className="ms-2 align-middle text-xs font-semibold text-accent">({t("negotiable")})</span>

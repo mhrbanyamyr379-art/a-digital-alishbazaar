@@ -91,7 +91,7 @@ export const Route = createFileRoute("/")({
 
 const PAGE = 24;
 const COLS =
-  "id,title,price,currency,province,city,created_at,is_featured,seller_id,listing_images(url,position)";
+  "id,title,price,original_price,currency,province,city,created_at,is_featured,seller_id,listing_images(url,position)";
 
 async function fetchListings(params: SearchParams, page: number): Promise<{
   items: ListingCardData[];
@@ -144,6 +144,7 @@ async function fetchListings(params: SearchParams, page: number): Promise<{
       id: l.id,
       title: l.title,
       price: Number(l.price),
+      original_price: l.original_price != null ? Number(l.original_price) : null,
       currency: l.currency,
       province: l.province,
       city: l.city,

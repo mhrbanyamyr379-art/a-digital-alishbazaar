@@ -1,0 +1,2 @@
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS original_price numeric NULL;
+ALTER TABLE public.listings ADD CONSTRAINT listings_original_price_gt_price CHECK (original_price IS NULL OR original_price > price);

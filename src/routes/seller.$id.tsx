@@ -136,7 +136,7 @@ function SellerPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("listings")
-        .select("id,title,price,currency,province,city,created_at,is_featured,status,category,contact_whatsapp,listing_images(url,position)")
+        .select("id,title,price,original_price,currency,province,city,created_at,is_featured,status,category,contact_whatsapp,listing_images(url,position)")
         .eq("seller_id", id)
         .in("status", ["active", "sold"])
         .order("created_at", { ascending: false });
@@ -147,6 +147,7 @@ function SellerPage() {
           id: l.id,
           title: l.title,
           price: Number(l.price),
+          original_price: l.original_price != null ? Number(l.original_price) : null,
           currency: l.currency,
           province: l.province,
           city: l.city,

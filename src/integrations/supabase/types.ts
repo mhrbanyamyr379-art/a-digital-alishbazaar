@@ -317,6 +317,7 @@ export type Database = {
           moderated_at: string | null
           moderated_by: string | null
           negotiable: boolean
+          original_price: number | null
           price: number
           province: string
           published_at: string | null
@@ -347,6 +348,7 @@ export type Database = {
           moderated_at?: string | null
           moderated_by?: string | null
           negotiable?: boolean
+          original_price?: number | null
           price?: number
           province: string
           published_at?: string | null
@@ -377,6 +379,7 @@ export type Database = {
           moderated_at?: string | null
           moderated_by?: string | null
           negotiable?: boolean
+          original_price?: number | null
           price?: number
           province?: string
           published_at?: string | null

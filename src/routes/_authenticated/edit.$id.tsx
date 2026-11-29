@@ -63,6 +63,7 @@ function EditPage() {
     price: String(data.price ?? ""),
     currency: data.currency,
     negotiable: data.negotiable,
+    original_price: data.original_price != null ? String(data.original_price) : "",
     category: data.category,
     subcategory: data.subcategory ?? "",
     custom_subcategory: data.custom_subcategory ?? "",

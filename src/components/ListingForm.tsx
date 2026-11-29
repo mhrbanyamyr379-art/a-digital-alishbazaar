@@ -12,6 +12,7 @@ import {
   Phone,
   MessageCircle,
   Tag as TagIcon,
+  CheckCircle2,
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -25,7 +26,8 @@ import { subcategoriesFor, subcategoryById } from "@/data/subcategories";
 import { PROVINCES, provinceById } from "@/data/provinces";
 import { uploadImage } from "@/lib/storage";
 import { StorageImage } from "@/components/StorageImage";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, toLocalDigits } from "@/lib/format";
+import { getDiscount } from "@/lib/discount";
 import { cn } from "@/lib/utils";
 import {
   Select,
@@ -55,6 +57,7 @@ export interface ListingFormInitial {
   price: string;
   currency: string;
   negotiable: boolean;
+  original_price?: string;
   category: string;
   subcategory: string;
   custom_subcategory: string;
@@ -86,6 +89,8 @@ export function ListingForm({
   const [price, setPrice] = useState(initial?.price ?? "");
   const [currency, setCurrency] = useState(initial?.currency ?? "AFN");
   const [negotiable, setNegotiable] = useState(initial?.negotiable ?? false);
+  const [hasDiscount, setHasDiscount] = useState(!!initial?.original_price);
+  const [originalPrice, setOriginalPrice] = useState(initial?.original_price ?? "");
   const [category, setCategory] = useState(initial?.category ?? "");
   const [subcategory, setSubcategory] = useState(initial?.subcategory ?? "");
   const [customSubcategory, setCustomSubcategory] = useState(initial?.custom_subcategory ?? "");
@@ -126,6 +131,11 @@ export function ListingForm({
     )
       e.subcategory = t("requiredField");
     if (!price || Number(price) <= 0 || Number.isNaN(Number(price))) e.price = t("priceInvalid");
+    if (hasDiscount) {
+      const op = Number(originalPrice);
+      if (!originalPrice || Number.isNaN(op) || op <= 0) e.originalPrice = t("originalPriceInvalid");
+      else if (!e.price && op <= Number(price)) e.price = t("discountMustBeLower");
+    }
     if (!province) e.province = t("requiredField");
     if (images.length === 0) e.images = t("imageRequired");
     if (contactMethod !== "chat") {
@@ -139,7 +149,7 @@ export function ListingForm({
 
   const stepValid = (idx: number) => {
     if (idx === 0) return !errors.title && !errors.category && !errors.subcategory;
-    if (idx === 1) return !errors.price;
+    if (idx === 1) return !errors.price && !errors.originalPrice;
     if (idx === 2) return !errors.images;
     if (idx === 3) return !errors.province && !errors.contactPhone && !errors.contactWhatsapp;
     return true;
@@ -201,6 +211,8 @@ export function ListingForm({
         price: Number(price) || 0,
         currency,
         negotiable,
+        original_price:
+          hasDiscount && Number(originalPrice) > (Number(price) || 0) ? Number(originalPrice) : null,
         category,
         subcategory: subcategory || null,
         custom_subcategory: customSubcategory.trim() || null,
@@ -404,6 +416,11 @@ export function ListingForm({
           <div className="grid grid-cols-3 gap-2">
             <div className="col-span-2">
               <label className="mb-1.5 block text-sm font-bold">{t("price")}</label>
+              {hasDiscount ? (
+                <div className={cn(field, "flex items-center text-muted-foreground")} dir="ltr">
+                  {price ? formatPrice(Number(price) || 0, currency, lang) : "—"}
+                </div>
+              ) : (<>
               <input
                 type="number"
                 inputMode="numeric"
@@ -412,6 +429,7 @@ export function ListingForm({
                 className={field}
               />
               {errors.price && price !== "" && <p className="mt-1 text-xs text-destructive">{errors.price}</p>}
+              </>)}
             </div>
             <div>
               <label className="mb-1.5 block text-sm font-bold">&nbsp;</label>
@@ -426,6 +444,70 @@ export function ListingForm({
               </Select>
             </div>
           </div>
+
+          <label className="flex items-center justify-between gap-3">
+            <span className="text-sm font-bold">{t("hasDiscount")}</span>
+            <input
+              type="checkbox"
+              checked={hasDiscount}
+              onChange={(e) => setHasDiscount(e.target.checked)}
+              className="size-5 shrink-0 accent-primary"
+            />
+          </label>
+          {hasDiscount && (() => {
+            const d = getDiscount(Number(price) || 0, Number(originalPrice) || null);
+            return (
+              <div className="relative rounded-xl border border-primary/30 bg-primary/5 p-3">
+                {d && (
+                  <span className="absolute -top-3 end-3 -rotate-6 rounded-lg bg-destructive px-2 py-1 text-xs font-black text-destructive-foreground shadow-md">
+                    {toLocalDigits(d.percent, lang)}٪ {t("discountOff")}
+                  </span>
+                )}
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="min-w-0">
+                    <label className="mb-1.5 block text-xs font-bold">{t("originalPrice")}</label>
+                    <div className="flex items-center rounded-lg border border-border bg-background" dir="ltr">
+                      <span className="shrink-0 border-e border-border px-2 text-xs font-bold">{currency}</span>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        value={originalPrice}
+                        onChange={(e) => setOriginalPrice(e.target.value)}
+                        placeholder="1000"
+                        className="h-11 w-full min-w-0 bg-transparent px-2 text-base outline-hidden"
+                      />
+                    </div>
+                  </div>
+                  <div className="min-w-0">
+                    <label className="mb-1.5 block text-xs font-bold">{t("discountedPrice")}</label>
+                    <div className="flex items-center rounded-lg border border-border bg-background" dir="ltr">
+                      <span className="shrink-0 border-e border-border px-2 text-xs font-bold">{currency}</span>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        value={price}
+                        onChange={(e) => setPrice(e.target.value)}
+                        placeholder="800"
+                        className="h-11 w-full min-w-0 bg-transparent px-2 text-base outline-hidden"
+                      />
+                    </div>
+                  </div>
+                </div>
+                {originalPrice !== "" && errors.originalPrice && (
+                  <p className="mt-2 text-xs text-destructive">{errors.originalPrice}</p>
+                )}
+                {originalPrice !== "" && price !== "" && errors.price && (
+                  <p className="mt-2 text-xs text-destructive">{errors.price}</p>
+                )}
+                {d && (
+                  <p className="mt-2 flex items-center justify-center gap-1.5 text-sm font-bold text-primary">
+                    <CheckCircle2 className="size-4 shrink-0" />
+                    {t("discountSaveA")} {formatPrice(d.saved, currency, lang)} {t("discountSaveB")}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
 
           <label className="flex items-center justify-between rounded-lg border border-border p-3">
             <span className="text-sm font-bold">{t("negotiable")}</span>

@@ -7,6 +7,7 @@ function mapRow(l: {
   id: string;
   title: string;
   price: number;
+  original_price?: number | null;
   currency: string;
   province: string;
   city: string | null;
@@ -20,6 +21,7 @@ function mapRow(l: {
     id: l.id,
     title: l.title,
     price: Number(l.price),
+    original_price: l.original_price != null ? Number(l.original_price) : null,
     currency: l.currency,
     province: l.province,
     city: l.city,
@@ -30,7 +32,7 @@ function mapRow(l: {
   };
 }
 
-const COLS = "id,title,price,currency,province,city,created_at,is_featured,status,listing_images(url,position)";
+const COLS = "id,title,price,original_price,currency,province,city,created_at,is_featured,status,listing_images(url,position)";
 
 export function useFeaturedListings() {
   return useQuery({

@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { formatPrice, timeAgo } from "@/lib/format";
+import { formatPrice, timeAgo, toLocalDigits } from "@/lib/format";
+import { getDiscount } from "@/lib/discount";
 import { provinceById } from "@/data/provinces";
 import { cn } from "@/lib/utils";
 import { StorageImage } from "@/components/StorageImage";
@@ -11,6 +12,7 @@ export interface ListingCardData {
   id: string;
   title: string;
   price: number;
+  original_price?: number | null;
   currency: string;
   province: string;
   city: string | null;
@@ -35,6 +37,7 @@ export function ListingCard({
   const prov = provinceById(listing.province);
   const isSold = listing.status === "sold";
   const network = useNetworkProfile();
+  const discount = getDiscount(listing.price, listing.original_price);
 
   return (
     <Link
@@ -86,6 +89,21 @@ export function ListingCard({
           </span>
         </div>
         <h3 className="line-clamp-2 text-xs font-bold leading-snug">{listing.title}</h3>
+        {discount && (
+          <div className="listing-discount flex items-center justify-between gap-1.5">
+            <div className="flex min-w-0 flex-col items-start" dir="ltr">
+              <span className="truncate text-[11px] text-muted-foreground line-through">
+                {formatPrice(discount.original, listing.currency, lang)}
+              </span>
+              <span className="truncate text-sm font-black text-primary">
+                {formatPrice(listing.price, listing.currency, lang)}
+              </span>
+            </div>
+            <span className="shrink-0 rounded-full bg-destructive px-2 py-0.5 text-[11px] font-black text-destructive-foreground">
+              {toLocalDigits(discount.percent, lang)}٪ {t("discountOff")}
+            </span>
+          </div>
+        )}
         <div className="mt-auto flex items-center justify-between border-t border-border pt-2 text-[10px] font-mono text-muted-foreground">
           <span className="truncate">{prov ? locName(prov) : listing.city}</span>
           <span className="shrink-0 ps-1">{timeAgo(listing.created_at, lang)}</span>

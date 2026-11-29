@@ -162,6 +162,13 @@
       "when": 1795318767537,
       "tag": "0022_server_side_listing_status_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795960328413,
+      "tag": "0023_add_listing_original_price",
+      "breakpoints": true
     }
   ]
 }
