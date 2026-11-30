@@ -17,3 +17,5 @@
 - Use passive connection hints with a hydration-safe external store for optional preloading; unknown/slow/data-saving connections keep native lazy loading and no speculative requests.
 - Use the shared share utility and hook for all Share controls; invoke native sharing before any awaited work and copy only after an explicit fallback action, so cancellation or browser restrictions never silently copy links.
 - Mount one shared fallback share dialog at the root; unsupported or blocked native sharing opens direct WhatsApp/Telegram and explicit copy choices, while cancellation does nothing, so every Share control behaves consistently.
+
+- PWA: public/manifest.json is the manifest; vite-plugin-pwa (generateSW) builds /sw.js; register only via src/lib/register-sw.ts, which refuses dev/iframe/Lovable preview hosts — so previews never get stale cached code.

@@ -48,6 +48,7 @@ import { AuthProvider } from "@/lib/auth";
 import { ThemeProvider } from "@/lib/theme";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ShareFallback } from "@/components/ShareFallback";
+import { registerServiceWorker } from "@/lib/register-sw";
 
 function NotFoundComponent() {
   const { t } = useI18n();
@@ -116,6 +117,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Alish is Afghanistan's trusted online marketplace. Buy and sell cars, property, phones, electronics and more across all 34 provinces. Dari, Pashto & English.",
       },
       { name: "author", content: "Alish" },
+      { name: "theme-color", content: "#ffffff" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Alish" },
       { name: "google-site-verification", content: "IG-H3nn8dKbD3JoQFxLkuk2BscK4Hrw5RacNGsYH9B8" },
       { property: "og:title", content: "Alish — Buy & Sell across Afghanistan" },
       {
@@ -132,6 +136,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "manifest", href: "/manifest.json" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -178,6 +184,9 @@ function AuthInvalidator() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    registerServiceWorker();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
