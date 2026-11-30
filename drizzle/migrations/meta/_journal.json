@@ -169,6 +169,13 @@
       "when": 1795960328413,
       "tag": "0023_add_listing_original_price",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796003697086,
+      "tag": "0024_grant_anon_original_price",
+      "breakpoints": true
     }
   ]
 }

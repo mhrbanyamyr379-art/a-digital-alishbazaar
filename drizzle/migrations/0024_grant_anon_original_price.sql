@@ -1,0 +1,1 @@
+GRANT SELECT (original_price) ON public.listings TO anon;
