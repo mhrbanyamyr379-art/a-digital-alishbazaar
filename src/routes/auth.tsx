@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { normalizePhone, phoneAuthErrorKey } from "@/lib/phone";
 import { authErrorKey } from "@/lib/auth-errors";
+import { getMedianBridge, requestMedianGoogleToken } from "@/lib/median-google";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import logoAsset from "@/assets/logo.png.asset.json";
@@ -20,6 +21,16 @@ export const Route = createFileRoute("/auth")({
     return n ? { next: n } : {};
   },
   component: AuthPage,
+  head: () => ({
+    meta: [
+      { title: "Sign in or register — Alish الیش" },
+      { name: "description", content: "Sign in to your Alish marketplace account or create an account." },
+      { property: "og:title", content: "Sign in or register — Alish الیش" },
+      { property: "og:description", content: "Access your Alish marketplace account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
 });
 
 
@@ -194,6 +205,27 @@ function AuthPage() {
           localStorage.setItem("alish:auth-next", next);
         }
       } catch { /* storage blocked */ }
+      const median = getMedianBridge(typeof window === "undefined" ? undefined : window);
+      if (median) {
+        const native = await requestMedianGoogleToken(median);
+        if (native.status === "cancelled") return;
+        if (native.status === "error") {
+          toast.error(t("errGoogle"));
+          return;
+        }
+        // The existing client persists the session and notifies AuthProvider.
+        // Never fabricate a nonce, change provider settings, or bypass verification.
+        const { data, error } = await supabase.auth.signInWithIdToken({
+          provider: "google",
+          token: native.idToken,
+        });
+        if (error || !data.session) {
+          toast.error(t("errGoogle"));
+          return;
+        }
+        goNext();
+        return;
+      }
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: `${window.location.origin}/auth/callback`,
         extraParams: { prompt: "select_account" },

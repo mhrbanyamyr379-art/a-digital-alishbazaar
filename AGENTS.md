@@ -19,3 +19,4 @@
 - Mount one shared fallback share dialog at the root; unsupported or blocked native sharing opens direct WhatsApp/Telegram and explicit copy choices, while cancellation does nothing, so every Share control behaves consistently.
 
 - PWA: public/manifest.json is the manifest; vite-plugin-pwa (generateSW) builds /sw.js; register only via src/lib/register-sw.ts, which refuses dev/iframe/Lovable preview hosts — so previews never get stale cached code.
+- Native Google sign-in uses the capability-checked Median callback adapter in `src/lib/median-google.ts` and the existing auth client ID-token exchange; keep web OAuth unchanged so native failures never trigger an embedded-web redirect.
