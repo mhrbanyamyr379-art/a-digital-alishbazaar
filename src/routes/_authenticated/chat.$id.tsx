@@ -208,15 +208,6 @@ function ChatThread() {
     },
   });
 
-  const { data: blockedMe } = useQuery({
-    queryKey: ["blocked-me", otherId, user?.id],
-    enabled: !!user && !!otherId,
-    queryFn: async () => {
-      const { data } = await supabase.rpc("am_i_blocked_by", { _other_id: otherId! });
-      return !!data;
-    },
-  });
-
   const {
     data: messages,
     isLoading: msgsLoading,
@@ -330,7 +321,8 @@ function ChatThread() {
     }, 1500);
   };
 
-  const canSend = !archived && !blockedByMe && !blockedMe && online;
+  // Only our own blocking choice is visible; the database enforces delivery.
+  const canSend = !archived && !blockedByMe && online;
 
   const deliver = useCallback(
     async (p: Pending) => {
@@ -359,11 +351,10 @@ function ChatThread() {
         paths = [];
         qc.invalidateQueries({ queryKey: ["messages", id] });
         qc.invalidateQueries({ queryKey: ["conversations", user.id] });
-      } catch (err) {
+      } catch {
         setUploading(false);
         setPending((cur) => cur.map((x) => (x.tempId === p.tempId ? { ...x, status: "failed" } : x)));
-        const msg = err instanceof Error ? err.message : "";
-        toast.error(msg === "blocked" ? t("cannotSendBlocked") : t("failedToSend"));
+        toast.error(t("failedToSend"));
 
       }
     },
@@ -928,7 +919,7 @@ function ChatThread() {
             {t("unarchive")}
           </button>
         </div>
-      ) : blockedByMe || blockedMe ? (
+      ) : blockedByMe ? (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-center text-sm text-muted-foreground backdrop-blur">
           {t("cannotSendBlocked")}
           {blockedByMe && (

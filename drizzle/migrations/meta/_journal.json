@@ -176,6 +176,13 @@
       "when": 1796003697086,
       "tag": "0024_grant_anon_original_price",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796293064886,
+      "tag": "0025_retire_private_block_status_lookup",
+      "breakpoints": true
     }
   ]
 }

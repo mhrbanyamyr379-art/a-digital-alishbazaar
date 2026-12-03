@@ -14,3 +14,4 @@
 - [x] Implement and test Median Google callback sign-in only; leave credentials, nonce verification and APK publishing unchanged
 - [x] Upgrade shared sharing to Median sharePage, browser sharing and explicit Copy Link only; verify payloads, cancellation and duplicate taps
 - [ ] Real Android/iOS native sharing verification — requires installed Median apps on physical devices unavailable in this environment
+- [x] Fix only the selected private block-status disclosure and verify lookup denial plus message enforcement.

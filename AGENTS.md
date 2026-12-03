@@ -21,3 +21,4 @@
 
 - PWA: public/manifest.json is the manifest; vite-plugin-pwa (generateSW) builds /sw.js; register only via src/lib/register-sw.ts, which refuses dev/iframe/Lovable preview hosts — so previews never get stale cached code.
 - Native Google sign-in uses the capability-checked Median callback adapter in `src/lib/median-google.ts` and the existing auth client ID-token exchange; keep web OAuth unchanged so native failures never trigger an embedded-web redirect.
+- Chat may read only the caller's own blocking choices; keep reverse-block lookups retired and enforce blocked delivery in the database with a generic failure to protect private decisions.

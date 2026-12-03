@@ -24,6 +24,7 @@ export type Database = {
           target_id: string | null
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_id: string
@@ -51,6 +52,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -81,6 +83,7 @@ export type Database = {
           seller_last_read_at: string | null
           seller_unread: number
         }
+        ComputedFields: never
         Insert: {
           archived_by_buyer?: boolean
           archived_by_seller?: boolean
@@ -128,6 +131,7 @@ export type Database = {
           listing_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -158,6 +162,7 @@ export type Database = {
           listing_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -190,6 +195,7 @@ export type Database = {
           position: number
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -221,6 +227,7 @@ export type Database = {
           listing_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -250,6 +257,7 @@ export type Database = {
           listing_id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -278,6 +286,7 @@ export type Database = {
           user_id: string
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           listing_id: string
           user_id: string
@@ -330,6 +339,7 @@ export type Database = {
           updated_at: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           city?: string | null
@@ -419,6 +429,7 @@ export type Database = {
           sender_id: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           attachment_listing_id?: string | null
           body?: string | null
@@ -489,6 +500,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           body?: string | null
@@ -554,6 +566,7 @@ export type Database = {
           village: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           banned_at?: string | null
@@ -605,6 +618,7 @@ export type Database = {
           user_id: string
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           listing_id: string
@@ -642,6 +656,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           created_at?: string
@@ -689,6 +704,7 @@ export type Database = {
           reviewer_id: string
           seller_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -714,6 +730,7 @@ export type Database = {
           id: string
           position: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -735,6 +752,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -858,7 +876,7 @@ export type Database = {
         Args: { _banned: boolean; _reason?: string; _user_id: string }
         Returns: undefined
       }
-      admin_stats: { Args: never; Returns: Json }
+      admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_update_report: {
         Args: { _note?: string; _report_id: string; _status: string }
         Returns: undefined
@@ -876,10 +894,10 @@ export type Database = {
         Args: { _body: string; _message_id: string }
         Returns: undefined
       }
-      ensure_profile: { Args: never; Returns: undefined }
-      get_my_phone: { Args: never; Returns: string }
+      ensure_profile: { Args: Record<PropertyKey, never>; Returns: undefined }
+      get_my_phone: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_profile_extras: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           district: string
           village: string
@@ -898,7 +916,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      heartbeat: { Args: never; Returns: undefined }
+      heartbeat: { Args: Record<PropertyKey, never>; Returns: undefined }
       increment_listing_views: {
         Args: { _listing_id: string }
         Returns: undefined
@@ -915,8 +933,11 @@ export type Database = {
         Returns: undefined
       }
       mark_conversation_read: { Args: { _conv_id: string }; Returns: undefined }
-      notify_expiring_listings: { Args: never; Returns: number }
-      require_moderator: { Args: never; Returns: string }
+      notify_expiring_listings: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      require_moderator: { Args: Record<PropertyKey, never>; Returns: string }
       set_conversation_archived: {
         Args: { _archived: boolean; _conv_id: string }
         Returns: undefined
