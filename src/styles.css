@@ -231,7 +231,7 @@ html {
   letter-spacing: 0;
 }
 
-.alish-home .home-header > div:first-child img {
+.alish-home .home-header .home-brand-logo {
   width: 36px;
   height: 36px;
 }

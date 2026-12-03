@@ -255,7 +255,7 @@ function Home() {
             <img
               src={logoAsset.url}
               alt={t("appName")}
-              className="size-8 rounded-sm object-cover"
+              className="home-brand-logo size-8 rounded-sm object-cover"
             />
             <h1 className="font-display text-lg font-black tracking-tight">{t("appName")}</h1>
           </Link>
