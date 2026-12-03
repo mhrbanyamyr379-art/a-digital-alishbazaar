@@ -12,3 +12,5 @@
 - [x] Replace unavailable/blocked share errors with direct WhatsApp, Telegram and explicit copy choices
 - [x] Verify all share entry points and mobile browser capability scenarios in Android-sized browser simulation
 - [x] Implement and test Median Google callback sign-in only; leave credentials, nonce verification and APK publishing unchanged
+- [x] Upgrade shared sharing to Median sharePage, browser sharing and explicit Copy Link only; verify payloads, cancellation and duplicate taps
+- [ ] Real Android/iOS native sharing verification — requires installed Median apps on physical devices unavailable in this environment

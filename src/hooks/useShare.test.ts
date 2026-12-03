@@ -55,4 +55,30 @@ describe("Share button clipboard and completion rules", () => {
     finish?.("shared");
     await first;
   });
+  it("blocks concurrent sharing from separate buttons", async () => {
+    let finish: ((value: "shared") => void) | undefined;
+    vi.mocked(nativeShare).mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    const first = useShare()(payload);
+    await useShare()(payload);
+    expect(nativeShare).toHaveBeenCalledOnce();
+    finish?.("shared");
+    await first;
+  });
+  it("debounces Median dispatch without claiming completion or opening a fallback", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.mocked(nativeShare).mockResolvedValue("opened");
+      const completed = vi.fn();
+      const first = useShare()(payload, completed);
+      await useShare()(payload);
+      expect(nativeShare).toHaveBeenCalledOnce();
+      await vi.advanceTimersByTimeAsync(1500);
+      await first;
+      expect(completed).not.toHaveBeenCalled();
+      expect(shareFallbackStore.getSnapshot()).toBeNull();
+      const second = useShare()(payload);
+      await vi.advanceTimersByTimeAsync(1500);
+      await second;
+    } finally { vi.useRealTimers(); }
+  });
 });

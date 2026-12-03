@@ -11,11 +11,3 @@ export const shareFallbackStore = {
   },
   close() { current = null; listeners.forEach((listener) => listener()); },
 };
-
-export function directShareLinks(data: ShareData) {
-  const text = [data.title, data.text === data.title ? "" : data.text].filter(Boolean).join("\n");
-  return {
-    whatsapp: `https://wa.me/?text=${encodeURIComponent([text, data.url].filter(Boolean).join("\n"))}`,
-    telegram: `https://t.me/share/url?url=${encodeURIComponent(data.url ?? "")}&text=${encodeURIComponent(text)}`,
-  };
-}

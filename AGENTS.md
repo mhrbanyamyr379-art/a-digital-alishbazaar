@@ -16,7 +16,7 @@
 - Derive public image URLs during render; reserve asynchronous resolution for private attachments and owner previews, so native image loading starts without a mount-effect waterfall.
 - Use passive connection hints with a hydration-safe external store for optional preloading; unknown/slow/data-saving connections keep native lazy loading and no speculative requests.
 - Use the shared share utility and hook for all Share controls; invoke native sharing before any awaited work and copy only after an explicit fallback action, so cancellation or browser restrictions never silently copy links.
-- Mount one shared fallback share dialog at the root; unsupported or blocked native sharing opens direct WhatsApp/Telegram and explicit copy choices, while cancellation does nothing, so every Share control behaves consistently.
+- Mount one shared Copy Link fallback at the root; prioritize Median sharePage({url, text}), then browser sharing when the bridge is unavailable, and never auto-copy or claim completion from Median's callback-free dispatch. A global in-flight guard and short bridge handoff debounce prevent rapid duplicate menus without inventing dismissal events.
 
 - PWA: public/manifest.json is the manifest; vite-plugin-pwa (generateSW) builds /sw.js; register only via src/lib/register-sw.ts, which refuses dev/iframe/Lovable preview hosts — so previews never get stale cached code.
 - Native Google sign-in uses the capability-checked Median callback adapter in `src/lib/median-google.ts` and the existing auth client ID-token exchange; keep web OAuth unchanged so native failures never trigger an embedded-web redirect.

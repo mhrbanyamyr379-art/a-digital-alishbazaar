@@ -38,4 +38,25 @@ describe("system sharing", () => {
     expect(await nativeShare(data, { share, canShare: () => false })).toBe("unsupported");
     expect(share).not.toHaveBeenCalled();
   });
+  it("prioritizes the exact Median API with documented url/text and preserves its receiver", async () => {
+    const share = vi.fn();
+    const bridge = { sharePage: vi.fn(function(this: unknown, payload: unknown) {
+      expect(this).toBe(bridge);
+      expect(payload).toEqual({ url: data.url, text: "ماشین خیاطی\nماشین سالم برای فروش" });
+    }) };
+    const result = nativeShare(data, { share }, { median: { share: bridge } });
+    expect(bridge.sharePage).toHaveBeenCalledOnce();
+    expect(share).not.toHaveBeenCalled();
+    expect(await result).toBe("opened");
+  });
+  it("uses browser sharing when Median sharing is unavailable", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    expect(await nativeShare(data, { share }, { median: {} })).toBe("shared");
+    expect(share).toHaveBeenCalledWith(data);
+  });
+  it("offers explicit copy on bridge exceptions without opening a second native menu", async () => {
+    const share = vi.fn();
+    expect(await nativeShare(data, { share }, { median: { share: { sharePage() { throw new Error("Unavailable"); } } } })).toBe("failed");
+    expect(share).not.toHaveBeenCalled();
+  });
 });
