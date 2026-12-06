@@ -12,6 +12,8 @@ import {
   Sprout,
   PawPrint,
   Package,
+  Baby,
+  Dumbbell,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,19 +27,21 @@ export interface Category {
 }
 
 export const CATEGORIES: Category[] = [
-  { id: "cars", en: "Cars", fa: "موټر", ps: "موټر", icon: Car, conditions: true },
+  { id: "cars", en: "Cars", fa: "موتر", ps: "موټر", icon: Car, conditions: true },
   { id: "property", en: "Property", fa: "املاک", ps: "کورونه", icon: Home },
   { id: "jobs", en: "Jobs", fa: "وظایف", ps: "دندې", icon: Briefcase },
   { id: "electronics", en: "Electronics", fa: "الکترونیک", ps: "تخنیک", icon: Laptop, conditions: true },
   { id: "mobiles", en: "Mobile Phones", fa: "موبایل", ps: "موبایل", icon: Smartphone, conditions: true },
   { id: "services", en: "Services", fa: "خدمات", ps: "خدمتونه", icon: Wrench },
-  { id: "fashion", en: "Fashion", fa: "پوشاک", ps: "جامې", icon: Shirt, conditions: true },
-  { id: "home", en: "Home & Garden", fa: "خانه و باغ", ps: "کور او باغ", icon: Sofa, conditions: true },
+  { id: "fashion", en: "Fashion & Beauty", fa: "پوشاک و زیبایی", ps: "جامې او ښکلا", icon: Shirt, conditions: true },
+  { id: "home", en: "Home & Kitchen", fa: "خانه و لوازم آشپزخانه", ps: "کور او د پخلنځي لوازم", icon: Sofa, conditions: true },
   { id: "business", en: "Business", fa: "تجارت", ps: "سوداګري", icon: Building2 },
   { id: "education", en: "Education", fa: "تحصیل", ps: "زده کړه", icon: GraduationCap },
-  { id: "agriculture", en: "Agriculture", fa: "زراعت", ps: "کرنه", icon: Sprout, conditions: true },
+  { id: "agriculture", en: "Garden & Agriculture", fa: "باغ و زراعت", ps: "باغ او کرنه", icon: Sprout, conditions: true },
   { id: "animals", en: "Animals", fa: "حیوانات", ps: "څاروي", icon: PawPrint },
   { id: "others", en: "Others", fa: "متفرقه", ps: "نور", icon: Package, conditions: true },
+  { id: "baby", en: "Kids & Baby", fa: "کودک و نوزاد", ps: "ماشومان او نوي زېږېدلي", icon: Baby, conditions: true },
+  { id: "sports", en: "Sports & Entertainment", fa: "ورزش و سرگرمی", ps: "ورزش او ساتېري", icon: Dumbbell, conditions: true },
 ];
 
 export const categoryById = (id?: string | null) => CATEGORIES.find((c) => c.id === id);

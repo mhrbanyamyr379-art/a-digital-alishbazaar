@@ -15,3 +15,7 @@
 - [x] Upgrade shared sharing to Median sharePage, browser sharing and explicit Copy Link only; verify payloads, cancellation and duplicate taps
 - [ ] Real Android/iOS native sharing verification — requires installed Median apps on physical devices unavailable in this environment
 - [x] Fix only the selected private block-status disclosure and verify lookup denial plus message enforcement.
+
+- [x] Confirm owner downloaded and secured a full database export before taxonomy changes
+- [ ] Apply only approved category/subcategory changes and two property/garden transfers; preserve rollback
+- [ ] Verify taxonomy translations, existing listing preservation, filters and create/edit flows
