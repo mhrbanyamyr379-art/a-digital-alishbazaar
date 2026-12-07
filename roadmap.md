@@ -17,5 +17,5 @@
 - [x] Fix only the selected private block-status disclosure and verify lookup denial plus message enforcement.
 
 - [x] Confirm owner downloaded and secured a full database export before taxonomy changes
-- [ ] Apply only approved category/subcategory changes and two property/garden transfers; preserve rollback
-- [ ] Verify taxonomy translations, existing listing preservation, filters and create/edit flows
+- [x] Apply only approved category/subcategory changes and two property/garden transfers; preserve rollback
+- [x] Verify taxonomy translations, listing preservation, guest filters and non-destructive create/edit payloads (real writes deliberately intercepted)

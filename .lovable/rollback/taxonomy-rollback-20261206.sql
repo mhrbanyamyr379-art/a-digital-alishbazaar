@@ -1,6 +1,15 @@
 -- Scoped rollback only. Review new listings before running; never delete referenced taxonomy.
 -- Restore old code together with this data rollback. This is NOT a full database backup.
 BEGIN;
+-- Abort the entire rollback if any seller has used a newly added category/pair,
+-- including custom-subcategory listings. Review/map those ads before restoring old code.
+SELECT 1 / CASE WHEN EXISTS (
+  SELECT 1 FROM public.listings
+  WHERE category IN ('baby','sports')
+     OR (category='fashion' AND subcategory IN ('skin_hair','personal_care'))
+     OR (category='home' AND subcategory='cookware')
+     OR (category='agriculture' AND subcategory IN ('trees','pots','garden_tools'))
+) THEN 0 ELSE 1 END AS rollback_preflight;
 UPDATE public.listings SET category='home',subcategory=NULL
 WHERE id IN ('38653d4f-36dc-4187-827f-d9356576ed4c','c25eefc7-e035-4e89-9a51-f8b0d1f6b0b4')
 AND category='property' AND subcategory='garden';
