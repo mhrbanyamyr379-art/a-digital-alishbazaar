@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createOpenAI } from "@ai-sdk/openai";
-import { convertToModelMessages, stepCountIs, streamText, tool, type UIMessage } from "ai";
+import type { UIMessage } from "ai";
+import { assistantResponse, listingSearchSchema } from "@/lib/assistant-provider.server";
 import { createClient } from "@supabase/supabase-js";
-import { z } from "zod";
+import type { z } from "zod";
 import { CATEGORIES, CONDITIONS } from "@/data/categories";
 import { SUBCATEGORIES } from "@/data/subcategories";
 import { PROVINCES } from "@/data/provinces";
@@ -114,8 +114,6 @@ export const Route = createFileRoute("/api/assistant")({
         });
         const lang = ["fa", "ps", "en"].includes(body.lang ?? "") ? body.lang! : "fa";
 
-        const apiKey = process.env["LOVABLE_API_KEY"];
-        if (!apiKey) return new Response("AI not configured", { status: 500 });
         const sbUrl = process.env["SUPABASE_URL"]!;
         const sbKey = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
         const db = createClient(sbUrl, sbKey, {
@@ -130,43 +128,7 @@ export const Route = createFileRoute("/api/assistant")({
           },
         });
 
-        let runId = request.headers.get(RUN_ID)?.trim() || undefined;
-        const provider = createOpenAI({
-          baseURL: "https://ai.gateway.lovable.dev/v1",
-          apiKey,
-          headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-          fetch: async (input, init) => {
-            const headers = new Headers(init?.headers);
-            if (runId && !headers.has(RUN_ID)) headers.set(RUN_ID, runId);
-            const res = await fetch(input, { ...init, headers });
-            runId ??= res.headers.get(RUN_ID)?.trim() || undefined;
-            return res;
-          },
-        });
-
-        const origin = new URL(request.url).origin;
-        const result = streamText({
-          model: provider.responses("openai/gpt-6-astra"),
-          system: systemPrompt(lang, origin),
-          messages: await convertToModelMessages(messages),
-          abortSignal: request.signal,
-          stopWhen: stepCountIs(5),
-          tools: {
-            search_listings: tool({
-              description: "Search active Alish marketplace listings. Use null for unknown filters.",
-              inputSchema: z.object({
-                query: z.string().nullable().describe("Short keyword matched in title/description, in the user's language or English"),
-                category: z.string().nullable().describe("Category id"),
-                subcategory: z.string().nullable().describe("Subcategory id"),
-                province: z.string().nullable().describe("Province id, e.g. kabul"),
-                city: z.string().nullable().describe("City or district name"),
-                condition: z.string().nullable().describe("Condition id"),
-                currency: z.enum(["AFN", "USD"]).nullable(),
-                maxPrice: z.number().nullable(),
-                minPrice: z.number().nullable(),
-                sort: z.enum(["newest", "price_low", "price_high"]).nullable(),
-              }),
-              execute: async ({ query, category, subcategory, province, city, condition, currency, maxPrice, minPrice, sort }) => {
+        const searchListings = async ({ query, category, subcategory, province, city, condition, currency, maxPrice, minPrice, sort }: z.infer<typeof listingSearchSchema>) => {
                 let q = db
                   .from("listings")
                   .select("id,title,price,currency,negotiable,category,subcategory,custom_subcategory,province,city,condition,created_at")
@@ -189,26 +151,15 @@ export const Route = createFileRoute("/api/assistant")({
                 const { data, error } = await q;
                 if (error) return { error: "search failed", listings: [] };
                 return { count: data?.length ?? 0, listings: data ?? [] };
-              },
-            }),
-          },
-          providerOptions: {
-            openai: {
-              forceReasoning: true,
-              reasoningEffort: "low",
-              reasoningSummary: "auto",
-              store: false,
-              include: ["reasoning.encrypted_content"],
-            },
-          },
+        };
+        return assistantResponse({
+          messages,
+          system: systemPrompt(lang, new URL(request.url).origin),
+          signal: request.signal,
+          geminiKey: process.env["ALISH_GEMINI_KEY"],
+          runId: request.headers.get(RUN_ID)?.trim() || undefined,
+          searchListings,
         });
-
-        const res = result.toUIMessageStreamResponse({
-          originalMessages: messages,
-          onError: () => (request.signal.aborted ? "aborted" : "error"),
-        });
-        if (runId) res.headers.set(RUN_ID, runId);
-        return res;
       },
     },
   },

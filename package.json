@@ -12,9 +12,11 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@ai-sdk/google": "4.0.80",
     "@ai-sdk/openai": "^4.0.78",
     "@ai-sdk/react": "^4.0.119",
     "@hookform/resolvers": "^5.9.1",
+    "@lovable.dev/ai-gateway": "^0.1.22",
     "@lovable.dev/cloud-auth-js": "^1.2.1",
     "@lovable.dev/mcp-js": "2.0.2",
     "@modelcontextprotocol/sdk": "^1.31.0",

@@ -24,3 +24,5 @@
 - Chat may read only the caller's own blocking choices; keep reverse-block lookups retired and enforce blocked delivery in the database with a generic failure to protect private decisions.
 
 - Keep localized taxonomy in src/data/categories.ts and src/data/subcategories.ts and mirror slug pairs/order in public.subcategories; preserve existing slugs and shared subcategories to protect listing references.
+
+- Keep assistant provider selection and native-to-UI stream adaptation in `assistant-provider.server.ts`; use Gemini with the saved secret first and the Gateway SDK for fallback, so credentials remain server-only and the chat UI stays unchanged.

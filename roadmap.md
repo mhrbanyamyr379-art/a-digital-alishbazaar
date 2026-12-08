@@ -19,3 +19,6 @@
 - [x] Confirm owner downloaded and secured a full database export before taxonomy changes
 - [x] Apply only approved category/subcategory changes and two property/garden transfers; preserve rollback
 - [x] Verify taxonomy translations, listing preservation, guest filters and non-destructive create/edit payloads (real writes deliberately intercepted)
+
+- [ ] Add Gemini-first assistant routing with secure Lovable Gateway fallback, preserving tools, photos and languages
+- [ ] Verify provider success, quota/key/service fallback, cancellation, and existing Android chat interface
