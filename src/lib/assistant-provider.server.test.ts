@@ -92,6 +92,16 @@ describe("Gemini-first assistant", () => {
     expect(gateway.call).not.toHaveBeenCalled();
   });
 
+  it.each([429, 503])("recovers from a Gemini error-only SSE frame (%s) after partial text", async (code) => {
+    const frame = `data: ${JSON.stringify({ error: { code, message: "Temporary provider failure", status: code === 429 ? "RESOURCE_EXHAUSTED" : "UNAVAILABLE" } })}\n\n`;
+    fetchMock.mockResolvedValueOnce(new Response(googleFrame([{ text: "Partial response to discard" }]) + frame, { headers: { "content-type": "text/event-stream" } }));
+    const body = await assistantResponse(options()).text();
+    expect(body).toContain("Gateway answer");
+    expect(body).not.toContain("Partial response to discard");
+    expect(body).not.toContain('"type":"error"');
+    expect(gateway.call).toHaveBeenCalledTimes(1);
+  });
+
   it("does not bypass a safety refusal", async () => {
     fetchMock.mockResolvedValueOnce(new Response(googleFrame([{ text: "I cannot help with that." }], "SAFETY"), { headers: { "content-type": "text/event-stream" } }));
     const body = await assistantResponse(options()).text();

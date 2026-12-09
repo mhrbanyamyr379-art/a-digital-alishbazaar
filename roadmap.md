@@ -20,5 +20,6 @@
 - [x] Apply only approved category/subcategory changes and two property/garden transfers; preserve rollback
 - [x] Verify taxonomy translations, listing preservation, guest filters and non-destructive create/edit payloads (real writes deliberately intercepted)
 
-- [ ] Add Gemini-first assistant routing with secure Lovable Gateway fallback, preserving tools, photos and languages
-- [ ] Verify provider success, quota/key/service fallback, cancellation, and existing Android chat interface
+- [x] Add Gemini-first assistant routing with secure Lovable Gateway fallback, preserving tools, photos and languages
+- [x] Verify provider success, quota/key/service fallback, cancellation, and existing Android chat interface (25 chatbot tests; live Gemini response)
+- [ ] Verify a successful live Lovable fallback response — currently blocked by Gateway HTTP 402; requires available workspace AI usage credits

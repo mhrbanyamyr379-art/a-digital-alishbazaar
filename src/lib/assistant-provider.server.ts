@@ -35,6 +35,7 @@ interface AssistantOptions {
 export function shouldFallbackFromGemini(error: unknown): boolean {
   if (error instanceof Error && error.name === "AbortError") return false;
   if (APICallError.isInstance(error)) {
+    if (error.cause instanceof TypeError && /fetch|network/i.test(error.cause.message)) return true;
     const status = error.statusCode;
     if (status === 401 || status === 408 || status === 429 || (status !== undefined && status >= 500 && status <= 599)) return true;
     if (status === 400 || status === 403) {
@@ -58,12 +59,27 @@ export function shouldFallbackFromGemini(error: unknown): boolean {
 
 async function geminiChunks(options: AssistantOptions, key: string): Promise<UIMessageChunk[]> {
   const provider = createGoogleGenerativeAI({ apiKey: key });
+  let failure: unknown;
   const result = streamText({
     model: provider("gemini-3.5-flash-lite"),
     system: options.system,
     messages: await convertToModelMessages(options.messages),
     abortSignal: options.signal,
     maxRetries: 0,
+    include: { rawChunks: true },
+    onChunk: ({ chunk }) => {
+      if (chunk.type !== "raw" || failure !== undefined) return;
+      // Google's SDK can ignore an error-only SSE frame. Preserve that terminal error
+      // before parsed chunks strip it, while keeping refusals on the original provider.
+      const parsed = z.object({ error: z.object({ code: z.number(), message: z.string() }).passthrough() }).safeParse(chunk.rawValue);
+      if (parsed.success) failure = new APICallError({
+        message: "Gemini stream failed", statusCode: parsed.data.error.code,
+        url: "https://generativelanguage.googleapis.com", requestBodyValues: {},
+        responseBody: JSON.stringify(parsed.data),
+      });
+    },
+    // The SDK's default logs entire provider errors. Keep the first failure privately.
+    onError: ({ error }) => { failure ??= error; },
     stopWhen: stepCountIs(5),
     tools: {
       search_listings: tool({
@@ -73,11 +89,10 @@ async function geminiChunks(options: AssistantOptions, key: string): Promise<UIM
       }),
     },
   });
-  let failure: unknown;
   const chunks: UIMessageChunk[] = [];
   const reader = result.toUIMessageStream({
     originalMessages: options.messages,
-    onError: (error) => { failure = error; return "error"; },
+    onError: (error) => { failure ??= error; return "error"; },
   }).getReader();
   try {
     while (true) {
