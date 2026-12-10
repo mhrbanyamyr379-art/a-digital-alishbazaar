@@ -23,3 +23,4 @@
 - [x] Add Gemini-first assistant routing with secure Lovable Gateway fallback, preserving tools, photos and languages
 - [x] Verify provider success, quota/key/service fallback, cancellation, and existing Android chat interface (25 chatbot tests; live Gemini response)
 - [ ] Verify a successful live Lovable fallback response — currently blocked by Gateway HTTP 402; requires available workspace AI usage credits
+- [x] Replace the shared logo and favicon/install icons with the owner-uploaded artwork; verify mobile and desktop display without layout changes (36 route/language/viewport checks)
