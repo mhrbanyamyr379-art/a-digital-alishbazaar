@@ -30,3 +30,6 @@
 - [ ] Selected deleted-chat-photo finding — confirm coordinated private photo delivery change and a safe treatment of previously issued storage links before changing live access
 - [x] Add the owner-uploaded full-screen first-visit welcome artwork with localized entry/close controls
 - [x] Verify welcome coverage, first-visit dismissal, subsequent visits and mobile/desktop languages (15 browser scenarios and 4 preference tests; physical Median app not available)
+
+- [x] Update vulnerable dependencies through supported dependency ranges and verify the resolved lockfile (73 production dependencies; no known vulnerabilities)
+- [x] Verify dependency-update production build, 100 regression tests, MCP manifest and running Home at Android/desktop sizes
