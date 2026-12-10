@@ -28,7 +28,7 @@ export function BrandTopBar({ right }: { right?: ReactNode }) {
   return (
     <header className="sticky top-0 z-50 flex items-center justify-between border-b border-border bg-primary px-4 py-3 text-primary-foreground">
       <Link to="/" className="flex items-center gap-2">
-        <img src={logoAsset.url} alt={t("appName")} className="size-8 rounded-sm object-cover" />
+        <img src={logoAsset.url} alt={t("appName")} width={1402} height={1122} className="h-8 w-auto shrink-0 rounded-sm object-contain" />
         <span className="font-display text-lg font-black tracking-tight">{t("appName")}</span>
       </Link>
       {right}

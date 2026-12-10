@@ -259,7 +259,9 @@ function AuthPage() {
             <img
               src={logoAsset.url}
               alt={t("appName")}
-              className="size-8 rounded-sm object-cover"
+              width={1402}
+              height={1122}
+              className="h-8 w-auto shrink-0 rounded-sm object-contain"
             />
             <span className="font-display text-lg font-black">{t("appName")}</span>
           </Link>
