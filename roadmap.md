@@ -24,3 +24,7 @@
 - [x] Verify provider success, quota/key/service fallback, cancellation, and existing Android chat interface (25 chatbot tests; live Gemini response)
 - [ ] Verify a successful live Lovable fallback response — currently blocked by Gateway HTTP 402; requires available workspace AI usage credits
 - [x] Replace the shared logo and favicon/install icons with the owner-uploaded artwork; verify mobile and desktop display without layout changes (36 route/language/viewport checks)
+- [x] Enforce the selected suspended-account publication finding across creation, reactivation and renewal; preserve normal seller behavior
+- [x] Run rollback-only suspended-publication regression checks using the privileged Cloud SQL tool and mark only that selected finding fixed; no test rows remain
+- [ ] Selected create/republish review findings and staff self-approval finding — await owner confirmation of mandatory review and independent staff review policy
+- [ ] Selected deleted-chat-photo finding — confirm coordinated private photo delivery change and a safe treatment of previously issued storage links before changing live access
