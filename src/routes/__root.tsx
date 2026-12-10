@@ -48,6 +48,7 @@ import { AuthProvider } from "@/lib/auth";
 import { ThemeProvider } from "@/lib/theme";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ShareFallback } from "@/components/ShareFallback";
+import { WelcomeScreen } from "@/components/WelcomeScreen";
 import { registerServiceWorker } from "@/lib/register-sw";
 
 function NotFoundComponent() {
@@ -198,6 +199,7 @@ function RootComponent() {
             <Outlet />
             <ShareFallback />
             <DeferredAssistant />
+            <WelcomeScreen />
             <Toaster position="top-center" richColors />
           </AuthProvider>
         </I18nProvider>

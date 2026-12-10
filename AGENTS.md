@@ -28,3 +28,4 @@
 
 - Keep assistant provider selection and native-to-UI stream adaptation in `assistant-provider.server.ts`; use Gemini with the saved secret first and the Gateway SDK for fallback, so credentials remain server-only and the chat UI stays unchanged.
 - Enforce suspended-account publication in listing insert/status/renewal triggers for both caller and seller, so forms, direct writes and privileged activation share the same ban boundary without changing normal moderation policy.
+- Mount the welcome introduction once at the root using a hydration-safe, device-only dismissal preference; keep its modal and image styles isolated so marketplace navigation and accounts remain unchanged.

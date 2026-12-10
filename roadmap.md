@@ -28,3 +28,5 @@
 - [x] Run rollback-only suspended-publication regression checks using the privileged Cloud SQL tool and mark only that selected finding fixed; no test rows remain
 - [ ] Selected create/republish review findings and staff self-approval finding — await owner confirmation of mandatory review and independent staff review policy
 - [ ] Selected deleted-chat-photo finding — confirm coordinated private photo delivery change and a safe treatment of previously issued storage links before changing live access
+- [x] Add the owner-uploaded full-screen first-visit welcome artwork with localized entry/close controls
+- [x] Verify welcome coverage, first-visit dismissal, subsequent visits and mobile/desktop languages (15 browser scenarios and 4 preference tests; physical Median app not available)
