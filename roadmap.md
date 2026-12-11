@@ -33,5 +33,5 @@
 
 - [x] Update vulnerable dependencies through supported dependency ranges and verify the resolved lockfile (73 production dependencies; no known vulnerabilities)
 - [x] Verify dependency-update production build, 100 regression tests, MCP manifest and running Home at Android/desktop sizes
-- [ ] Replace the shared logo with the latest owner artwork, preserve the full image without added margins or blur, and verify Android/iPhone/desktop plus app icons
-- [ ] Clarify whether “profile without empty space or blurred background” refers to the logo, personal avatar or welcome — awaiting owner answer; personal photos and welcome remain unchanged
+- [x] Replace the shared logo with the latest owner artwork without added margins or blur; verify 45 route/language/viewport cases and four favicon/install icons (physical native apps unavailable)
+- [x] Owner confirmed the logo frame must be filled without added margins or blur; personal photos and welcome remain unchanged
