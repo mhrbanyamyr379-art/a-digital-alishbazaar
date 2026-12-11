@@ -24,6 +24,7 @@ import { StorageImage } from "@/components/StorageImage";
 import { toLocalDigits } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import logoAsset from "@/assets/logo.png.asset.json";
+import headerBgAsset from "@/assets/home-header-bg.png.asset.json";
 import {
   Sheet,
   SheetContent,
@@ -249,7 +250,17 @@ function Home() {
   return (
     <div className="alish-home min-h-screen bg-background pb-32">
       {/* Header */}
-      <header className="home-header sticky top-0 z-50 bg-primary text-primary-foreground">
+      <header className="home-header home-header--photo sticky top-0 z-50 text-primary-foreground">
+        <img
+          src={headerBgAsset.url}
+          alt=""
+          aria-hidden="true"
+          className="home-header-bg"
+          width={1402}
+          height={1122}
+          loading="eager"
+          fetchPriority="high"
+        />
         <div className="flex items-center justify-between gap-4 px-4 pt-3">
           <Link to="/" className="flex items-center gap-2">
             <img

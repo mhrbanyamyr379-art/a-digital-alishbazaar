@@ -201,6 +201,27 @@ html {
   letter-spacing: 0;
 }
 
+/* Home header photo background: full-bleed, no margins, mobile-safe. */
+.alish-home .home-header--photo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--primary);
+}
+
+.alish-home .home-header--photo .home-header-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
 /* Keep the Alish brand header dark in dark mode too. */
 .dark .alish-home .home-header {
   --primary: hsl(170 40% 18%);
