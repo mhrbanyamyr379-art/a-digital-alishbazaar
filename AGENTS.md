@@ -9,6 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - Scope Home presentation rules beneath `.alish-home` so shared marketplace components retain their appearance on other pages.
+- Scope photo-header contrast to its action and province classes and non-interactive overlay; preserve selected-filter accents and shared controls elsewhere.
 - Target Home logo sizing through `.home-brand-logo`, never all header images, so the avatar fills its own circular frame.
 - Render the shared logo at its native aspect ratio without added borders or blurred backgrounds; preserve header height and derive square favicon/install icons with transparent padding, so the full approved artwork remains uncropped.
 - Keep Notifications presentation in its existing route with shared semantic tokens and Button controls; leave notification queries, subscriptions and action handlers unchanged to isolate visual polish.

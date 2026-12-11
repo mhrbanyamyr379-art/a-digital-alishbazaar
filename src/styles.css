@@ -203,6 +203,9 @@ html {
 
 /* Home header photo background: full-bleed, no margins, mobile-safe. */
 .alish-home .home-header--photo {
+  --home-header-glass: color-mix(in srgb, var(--primary) 88%, transparent);
+  --home-header-glass-hover: color-mix(in srgb, var(--primary) 96%, transparent);
+  --home-header-glass-border: color-mix(in srgb, var(--primary-foreground) 55%, transparent);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -212,7 +215,7 @@ html {
 .alish-home .home-header--photo .home-header-bg {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -220,6 +223,49 @@ html {
   display: block;
   pointer-events: none;
   user-select: none;
+}
+
+.alish-home .home-header--photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--primary) 42%, transparent),
+    transparent 45%,
+    color-mix(in srgb, var(--primary) 48%, transparent)
+  );
+}
+
+.alish-home .home-header--photo h1 {
+  color: var(--primary-foreground);
+  text-shadow: 0 1px 2px var(--primary), 0 2px 6px var(--primary), 0 0 12px var(--primary);
+}
+
+.alish-home .home-header-actions > button,
+.alish-home .home-header-actions > a,
+.alish-home .home-header-provinces > button:not(.bg-accent) {
+  color: var(--primary-foreground);
+  background-color: var(--home-header-glass);
+  border-color: var(--home-header-glass-border);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.alish-home .home-header-actions > button:hover,
+.alish-home .home-header-actions > a:hover,
+.alish-home .home-header-provinces > button:not(.bg-accent):hover {
+  background-color: var(--home-header-glass-hover);
+}
+
+.alish-home .home-header-actions > button:focus-visible,
+.alish-home .home-header-actions > a:focus-visible,
+.alish-home .home-header-provinces > button:focus-visible {
+  outline: 2px solid var(--primary-foreground);
+  outline-offset: 2px;
 }
 
 /* Keep the Alish brand header dark in dark mode too. */

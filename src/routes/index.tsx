@@ -272,7 +272,7 @@ function Home() {
             />
             <h1 className="font-display text-lg font-black tracking-tight">{t("appName")}</h1>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="home-header-actions flex items-center gap-2">
             <button
               type="button"
               onClick={() => setTheme(isDark ? "light" : "dark")}
@@ -315,7 +315,7 @@ function Home() {
             }}
           />
 
-          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="home-header-provinces no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
             <ProvinceSelect value={search.prov} onChange={(prov) => setParam({ prov, city: "" })} />
             {PROVINCES.slice(0, 6).map((p) => (
               <Button variant="ghost" size="sm"
