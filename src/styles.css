@@ -374,6 +374,7 @@ html {
 }
 
 .alish-home .home-category-section .home-category-card {
+  position: relative;
   min-height: 0;
   border-radius: 16px;
   padding: 0;
@@ -387,7 +388,28 @@ html {
   box-shadow: 0 5px 16px color-mix(in oklab, var(--foreground) 11%, transparent);
 }
 
+.alish-home .home-category-card .home-category-sizer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.alish-home .home-category-card .home-category-photo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 67%;
+}
+
 .alish-home .home-category-card .home-category-caption {
+  position: absolute;
+  inset: 67% 0 0;
+  height: 33%;
+  padding: 1px 4px;
+  font-size: 10.5px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.alish-home .home-category-card .home-category-size-caption {
   min-height: 48px;
   padding: 8px 6px;
   font-size: 11px;
@@ -396,9 +418,12 @@ html {
 }
 
 @media (min-width: 640px) {
-  .alish-home .home-category-card .home-category-caption {
+  .alish-home .home-category-card .home-category-size-caption {
     min-height: 52px;
     padding: 10px 8px;
+    font-size: 12px;
+  }
+  .alish-home .home-category-card .home-category-caption {
     font-size: 12px;
   }
 }

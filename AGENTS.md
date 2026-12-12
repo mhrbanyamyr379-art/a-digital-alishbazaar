@@ -34,3 +34,4 @@
 - Resolve security updates through supported dependency ranges rather than overrides so every installed copy can be verified by the dependency scanner.
 
 - Keep Home category photography in src/data/category-photos.ts, separate from shared taxonomy, and scope card presentation to .alish-home so filters and other pages remain unchanged.
+- Preserve Home category intrinsic dimensions with an aria-hidden, non-interactive sizing shell; position visible photo/label at the approved proportions so row sizes and surrounding layout do not change.

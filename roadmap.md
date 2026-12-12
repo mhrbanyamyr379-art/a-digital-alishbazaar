@@ -39,3 +39,4 @@
 
 - [x] Redesign only Home category grid with unique realistic photo cards; preserve taxonomy and selection
 - [x] Verify photo loading, card selection, mobile/desktop and three languages in light/dark modes (18 browser scenarios; physical Android app unavailable)
+- [x] Adjust only category interiors to 67% photo / 33% label and remove green arrows; verified identical before/after dimensions at 360/414/1280px in three languages, image loading, dark mode and category selection (physical Android app unavailable).

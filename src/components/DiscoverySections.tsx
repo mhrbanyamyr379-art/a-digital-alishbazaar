@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Sparkles, Clock, ChevronRight, Flame, ArrowRight } from "lucide-react";
+import { Sparkles, Clock, ChevronRight, Flame } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { CATEGORIES } from "@/data/categories";
 import { CATEGORY_PHOTOS } from "@/data/category-photos";
@@ -26,6 +26,14 @@ export function CategoryGrid({ onPickCategory }: { onPickCategory: (id: string) 
             onClick={() => onPickCategory(c.id)}
             className="home-category-card group flex min-w-0 flex-col overflow-hidden border border-border/60 bg-card text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
+            {/* Preserve the existing intrinsic card/row size while redistributing its visible content. */}
+            <span aria-hidden="true" className="home-category-sizer flex w-full flex-col">
+              <span className="aspect-[5/4] w-full" />
+              <span className="home-category-size-caption flex w-full flex-1 items-center justify-between gap-1 text-start">
+                <span className="min-w-0 flex-1 font-bold">{locName(c)}</span>
+                <span className="size-4 shrink-0 sm:size-5" />
+              </span>
+            </span>
             <img
               src={CATEGORY_PHOTOS[c.id]}
               alt=""
@@ -33,13 +41,10 @@ export function CategoryGrid({ onPickCategory }: { onPickCategory: (id: string) 
               height={480}
               loading="lazy"
               decoding="async"
-              className="aspect-[5/4] w-full object-cover"
+              className="home-category-photo w-full object-cover"
             />
-            <span className="home-category-caption flex w-full flex-1 items-center justify-between gap-1 text-start">
-              <span className="min-w-0 flex-1 font-bold">{locName(c)}</span>
-              <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground sm:size-5">
-                <ArrowRight className="size-3 rtl:rotate-180 sm:size-3.5" />
-              </span>
+            <span className="home-category-caption flex w-full items-center justify-center text-center">
+              <span className="min-w-0 font-bold">{locName(c)}</span>
             </span>
           </button>
         ))}
