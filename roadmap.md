@@ -36,3 +36,6 @@
 - [x] Replace the shared logo with the latest owner artwork without added margins or blur; verify 45 route/language/viewport cases and four favicon/install icons (physical native apps unavailable)
 - [x] Owner confirmed the logo frame must be filled without added margins or blur; personal photos and welcome remain unchanged
 - [x] Improve only Home photo-header readability with dark green glass controls and subtle shading; verified 18 mobile/desktop language/theme cases, province sheet and sign-in navigation (physical Android app unavailable)
+
+- [x] Redesign only Home category grid with unique realistic photo cards; preserve taxonomy and selection
+- [x] Verify photo loading, card selection, mobile/desktop and three languages in light/dark modes (18 browser scenarios; physical Android app unavailable)

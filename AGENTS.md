@@ -32,3 +32,5 @@
 - Mount the welcome introduction once at the root using a hydration-safe, device-only dismissal preference; keep its modal and image styles isolated so marketplace navigation and accounts remain unchanged.
 - Keep unit tests in the standalone Vitest configuration so framework RPC transforms do not replace mocked server handlers.
 - Resolve security updates through supported dependency ranges rather than overrides so every installed copy can be verified by the dependency scanner.
+
+- Keep Home category photography in src/data/category-photos.ts, separate from shared taxonomy, and scope card presentation to .alish-home so filters and other pages remain unchanged.

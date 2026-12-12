@@ -373,40 +373,34 @@ html {
   padding-bottom: 4px;
 }
 
-.alish-home > section > div.grid > button {
-  min-width: 0;
-  min-height: 84px;
-  border-radius: 8px;
-  padding: 10px 6px;
-  gap: 8px;
-  box-shadow: none;
+.alish-home .home-category-section .home-category-card {
+  min-height: 0;
+  border-radius: 16px;
+  padding: 0;
+  gap: 0;
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--foreground) 7%, transparent);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.alish-home > section > div.grid > button > div {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
+.alish-home .home-category-card:hover {
+  border-color: color-mix(in oklab, var(--primary) 50%, var(--border));
+  box-shadow: 0 5px 16px color-mix(in oklab, var(--foreground) 11%, transparent);
 }
 
-.alish-home > section > div.grid > button > div > svg {
-  width: 22px;
-  height: 22px;
-}
-
-.alish-home > section > div.grid > button > span {
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.4;
+.alish-home .home-category-card .home-category-caption {
+  min-height: 48px;
+  padding: 8px 6px;
+  font-size: 11px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-html[lang="en"] .alish-home > section > div.grid > button {
-  padding-inline: 4px;
-}
-
-html[lang="en"] .alish-home > section > div.grid > button > span {
-  font-size: 11px;
-  overflow-wrap: normal;
+@media (min-width: 640px) {
+  .alish-home .home-category-card .home-category-caption {
+    min-height: 52px;
+    padding: 10px 8px;
+    font-size: 12px;
+  }
 }
 
 .alish-home > nav > button,
