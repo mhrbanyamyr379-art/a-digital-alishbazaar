@@ -19,6 +19,8 @@ import { SearchBar } from "@/components/SearchBar";
 import { DiscoverySections, CategoryGrid } from "@/components/DiscoverySections";
 import { useFavoriteIds, useToggleFavorite } from "@/hooks/useFavorites";
 import { useRecentSearches } from "@/hooks/useRecentSearches";
+import { getBrowseSeo } from "@/lib/seo.functions";
+import { browseSeo, SITE_URL, jsonLd } from "@/lib/seo";
 import { useTheme } from "@/lib/theme";
 import { StorageImage } from "@/components/StorageImage";
 import { toLocalDigits } from "@/lib/format";
@@ -49,45 +51,32 @@ const searchSchema = z.object({
 
 type SearchParams = z.infer<typeof searchSchema>;
 
-const SITE_URL = "https://a-digital-alishbazaar.lovable.app";
-const HOME_TITLE = "Alish الیش — Afghanistan's Marketplace for Cars, Property, Phones & More";
-const HOME_DESC =
-  "Buy and sell locally across all 34 Afghan provinces on Alish: cars, property, phones, electronics, furniture and jobs. Free ads in Dari, Pashto and English.";
-
 export const Route = createFileRoute("/")({
   validateSearch: zodValidator(searchSchema),
+  loaderDeps: ({ search }) => search,
+  loader: async ({ deps }) => ({ ...(await getBrowseSeo({ data: deps })), seo: browseSeo(deps, null) }),
   component: Home,
-  head: () => ({
-    meta: [
-      { title: HOME_TITLE },
-      { name: "description", content: HOME_DESC },
-      { property: "og:title", content: HOME_TITLE },
-      { property: "og:description", content: HOME_DESC },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: SITE_URL + "/" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: SITE_URL + "/" }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "Alish الیش",
-          url: SITE_URL + "/",
-          potentialAction: {
-            "@type": "SearchAction",
-            target: {
-              "@type": "EntryPoint",
-              urlTemplate: SITE_URL + "/?q={search_term_string}",
-            },
-            "query-input": "required name=search_term_string",
-          },
-        }),
-      },
-    ],
-  }),
+  head: ({ loaderData, match }) => {
+    const seo = browseSeo(match.search, loaderData?.count ?? null);
+    return {
+      meta: [
+        { title: seo.title }, { name: "description", content: seo.description },
+        { name: "robots", content: seo.indexable ? "index,follow" : "noindex,follow" },
+        { property: "og:title", content: seo.title }, { property: "og:description", content: seo.description },
+        { property: "og:type", content: "website" }, { property: "og:url", content: seo.url },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: seo.title }, { name: "twitter:description", content: seo.description },
+      ],
+      links: [{ rel: "canonical", href: seo.url }],
+      scripts: [{ type: "application/ld+json", children: jsonLd({
+        "@context": "https://schema.org", "@type": match.search.cat || match.search.prov ? "CollectionPage" : "WebSite",
+        name: seo.heading, url: seo.url, description: seo.description,
+        ...(!match.search.cat && !match.search.prov ? { potentialAction: { "@type":"SearchAction", target: { "@type":"EntryPoint", urlTemplate:SITE_URL+"/?q={search_term_string}" }, "query-input":"required name=search_term_string" } } : {}),
+      }) }, ...(loaderData?.page?.items.length ? [{ type: "application/ld+json", children: jsonLd({
+        "@context":"https://schema.org", "@type":"ItemList", itemListElement: loaderData.page.items.map((l,i)=>({ "@type":"ListItem", position:i+1, name:l.title, url:SITE_URL+"/listing/"+l.id })),
+      }) }] : [])],
+    };
+  },
 });
 
 const PAGE = 24;
@@ -175,6 +164,7 @@ async function fetchListings(params: SearchParams, page: number): Promise<{
 
 function Home() {
   const search = Route.useSearch();
+  const seoData = Route.useLoaderData();
   const navigate = useNavigate({ from: "/" });
   const { t, locName, lang } = useI18n();
   const { user, profile } = useAuth();
@@ -207,6 +197,7 @@ function Home() {
   } = useInfiniteQuery({
     queryKey: ["listings", search],
     queryFn: ({ pageParam }) => fetchListings(search, pageParam),
+    initialData: seoData.page ? { pages: [seoData.page], pageParams: [0] } : undefined,
     initialPageParam: 0,
     getNextPageParam: (last) => last.nextPage,
   });
@@ -270,7 +261,7 @@ function Home() {
               height={1122}
               className="home-brand-logo h-8 w-auto shrink-0 rounded-sm object-contain"
             />
-            <h1 className="font-display text-lg font-black tracking-tight">{t("appName")}</h1>
+            <span className="font-display text-lg font-black tracking-tight">{t("appName")}</span>
           </Link>
           <div className="home-header-actions flex items-center gap-2">
             <button
@@ -363,6 +354,12 @@ function Home() {
       </nav>
       </header>
 
+      <section className="px-4 pt-4" aria-label={lang === "en" ? "Marketplace" : lang === "ps" ? "بازار" : "بازار الیش"}>
+        <h1 className="font-display text-base font-bold text-foreground">{lang === "en"
+          ? `${search.cat ? categoryById(search.cat)?.en ?? "Marketplace" : "Alish — Buy & sell"} in ${provinceById(search.prov)?.en ?? "Afghanistan"}`
+          : lang === "ps" ? `${search.cat ? categoryById(search.cat)?.ps ?? "الیش" : "الیش؛ د پېر او پلور آنلاین بازار"} — ${provinceById(search.prov)?.ps ?? "افغانستان"}`
+          : browseSeo(search, seoData.count).heading}</h1>
+      </section>
       {/* Category grid — shown only when browsing without filters */}
       {!hasAnyFilter && (
         <CategoryGrid onPickCategory={(id) => setParam({ cat: id, sub: "" })} />

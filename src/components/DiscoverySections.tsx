@@ -20,10 +20,10 @@ export function CategoryGrid({ onPickCategory }: { onPickCategory: (id: string) 
       <SectionHeader icon={<Flame className="size-4 text-accent" />} title={t("popularCategories")} />
       <div data-testid="home-category-grid" className="grid grid-cols-4 gap-2 px-4 pb-1 pt-3 sm:grid-cols-6 sm:gap-3 lg:grid-cols-8">
         {CATEGORIES.map((c) => (
-          <button
-            type="button"
+          <Link
+            to="/"
+            search={{ cat: c.id }}
             key={c.id}
-            onClick={() => onPickCategory(c.id)}
             className="home-category-card group flex min-w-0 flex-col overflow-hidden border border-border/60 bg-card text-card-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {/* Preserve the existing intrinsic card/row size while redistributing its visible content. */}
@@ -46,7 +46,7 @@ export function CategoryGrid({ onPickCategory }: { onPickCategory: (id: string) 
             <span className="home-category-caption flex w-full items-center justify-center text-center">
               <span className="min-w-0 font-bold">{locName(c)}</span>
             </span>
-          </button>
+          </Link>
         ))}
       </div>
     </section>
