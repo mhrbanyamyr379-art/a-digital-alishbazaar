@@ -84,6 +84,22 @@ function typeIcon(type: string) {
   return Bell;
 }
 
+/** Only system-generated listing status bodies are localized; seller text stays intact. */
+function displayBody(n: Notif, t: (k: string) => string) {
+  const status = n.body?.trim();
+  if (n.type === "listing_active" && status === "active") return t("notifApproved");
+  if (n.type === "listing_sold" && status === "sold") return t("notifSold");
+  if (n.type === "listing_rejected" && status === "rejected") return t("notifRejected");
+  if (n.type === "listing_expired" && status === "expired") return t("notifExpired");
+  return n.body;
+}
+
+function iconTone(type: string) {
+  if (type === "favorite" || type === "listing_rejected") return "bg-destructive/10 text-destructive";
+  if (type === "review" || type === "listing_sold" || type === "listing_expiring" || type === "listing_expired") return "bg-accent/10 text-accent";
+  return "bg-primary/10 text-primary";
+}
+
 function NotificationsPage() {
   const { t, lang } = useI18n();
   const { user } = useAuth();
@@ -211,10 +227,10 @@ function NotificationsPage() {
     <div className="min-h-screen bg-background pb-48">
       <BrandTopBar right={<LanguageSwitcher />} />
 
-      <div className="mx-auto flex w-full max-w-3xl flex-col items-start gap-2 px-4 pt-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pt-8">
-        <h1 className="min-w-0 break-words font-display text-2xl font-extrabold leading-tight">{t("notifications")}</h1>
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3 px-4 pt-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pt-8">
+        <div className="flex min-w-0 items-center gap-3"><span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Bell aria-hidden="true" className="size-5" /></span><h1 className="min-w-0 break-words font-display text-2xl font-extrabold leading-tight">{t("notifications")}</h1></div>
         {unreadCount > 0 && (
-          <Button variant="ghost" onClick={markAllRead} className="min-h-11 shrink-0 px-2 text-xs font-semibold text-accent hover:bg-accent/10 hover:text-accent">
+          <Button variant="outline" onClick={markAllRead} className="min-h-11 shrink-0 rounded-full border-primary/20 bg-primary/5 px-4 text-xs font-semibold text-primary hover:bg-primary/10 hover:text-primary">
             <CheckCheck aria-hidden="true" />
             {t("markAllRead")}
           </Button>
@@ -241,8 +257,8 @@ function NotificationsPage() {
 
       <main aria-busy={isLoading} className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 pb-6 pt-1 sm:px-6">
         {isLoading && Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} aria-hidden="true" className="flex min-h-28 gap-3 rounded-lg border border-border/60 bg-card p-4 motion-safe:animate-pulse">
-            <div className="size-11 shrink-0 rounded-lg bg-secondary" />
+          <div key={i} aria-hidden="true" className="flex min-h-28 gap-3 rounded-2xl border border-border/60 bg-card p-4 motion-safe:animate-pulse">
+            <div className="size-11 shrink-0 rounded-full bg-secondary" />
             <div className="flex min-w-0 flex-1 flex-col gap-3 py-1">
               <div className="h-3 w-2/3 rounded bg-secondary" />
               <div className="h-3 w-full rounded bg-secondary" />
@@ -268,7 +284,7 @@ function NotificationsPage() {
         )}
 
         {!isLoading && !error && items.length === 0 && (
-          <div role="status" className="flex min-h-80 flex-col items-center justify-center gap-5 px-4 py-16 text-center sm:min-h-96">
+          <div role="status" className="flex min-h-80 flex-col items-center justify-center gap-5 rounded-3xl border border-dashed border-border bg-card px-4 py-16 text-center sm:min-h-96">
             <div className="flex size-20 items-center justify-center rounded-full border border-primary/10 bg-secondary/70 ring-8 ring-secondary/30">
               <Bell aria-hidden="true" className="size-8 text-primary/70" strokeWidth={1.5} />
             </div>
@@ -278,34 +294,37 @@ function NotificationsPage() {
 
         {items.map((n) => {
           const Icon = typeIcon(n.type);
+          const body = displayBody(n, t);
           return (
             <div
               key={n.id}
+              data-testid="notification-card"
               className={cn(
-                "grid grid-cols-[minmax(0,1fr)_auto] items-start overflow-hidden rounded-lg border border-s-[3px] transition-colors motion-reduce:transition-none",
-                n.read_at ? "border-border/70 border-s-border bg-card" : "border-accent/20 border-s-accent bg-accent/5",
+                "relative overflow-hidden rounded-2xl border border-s-[3px] shadow-xs transition-colors motion-reduce:transition-none",
+                n.read_at ? "border-border/70 border-s-border bg-card" : "border-primary/25 border-s-primary bg-primary/5",
               )}
             >
-              <Button variant="ghost" type="button" onClick={() => open(n)} className="h-auto min-h-28 min-w-0 items-start justify-start gap-3 whitespace-normal rounded-none py-4 pe-0 ps-3 text-start hover:bg-secondary/40 hover:text-foreground sm:gap-4 sm:ps-4">
+              <Button variant="ghost" type="button" onClick={() => open(n)} className="h-auto min-h-28 w-full min-w-0 items-start justify-start gap-3 whitespace-normal rounded-2xl py-5 pe-12 ps-4 text-start hover:bg-secondary/40 hover:text-foreground sm:gap-4 sm:ps-4">
                 <span
                   className={cn(
-                    "mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-lg",
-                    n.read_at ? "bg-secondary/70 text-muted-foreground" : "bg-primary/10 text-primary",
+                    "mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full",
+                    iconTone(n.type),
                   )}
                 >
                   <Icon aria-hidden="true" className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span dir="auto" className={cn("block break-words text-sm leading-6", n.read_at ? "font-semibold text-foreground/80" : "font-bold text-foreground")}>{n.title}</span>
-                  {n.body && <span dir="auto" className="mt-1 block break-words text-sm font-normal leading-6 text-muted-foreground">{n.body}</span>}
-                  <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-5">
+                  {body && <span dir="auto" className="mt-1 block break-words text-sm font-normal leading-6 text-muted-foreground">{body}</span>}
+                  <span className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-5">
+                    {n.read_at ? <Check aria-label={t("tabRead")} className="size-3.5 shrink-0 text-muted-foreground" /> : <span role="img" aria-label={t("tabUnread")} className="size-2 shrink-0 rounded-full bg-primary" />}
                     <span className={cn("font-semibold", n.read_at ? "text-muted-foreground" : "text-primary")}>{typeLabel(n.type, t)}</span>
                     <span aria-hidden="true" className="text-muted-foreground">·</span>
                     <time dateTime={n.created_at} className="font-normal text-muted-foreground">{timeAgo(n.created_at, lang)}</time>
                   </span>
                 </span>
               </Button>
-              <div className="flex w-11 shrink-0 flex-col items-center gap-2 pt-1 sm:w-12">
+              <div className="absolute end-1 top-1">
               <Button
                 variant="ghost"
                 size="icon"
@@ -313,11 +332,10 @@ function NotificationsPage() {
                 aria-label={t("dismiss")}
                 title={t("dismiss")}
                 onClick={() => dismiss(n)}
-                className="size-11 rounded-none text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                className="size-11 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               >
                 <X aria-hidden="true" className="size-4" />
               </Button>
-              {n.read_at ? <Check aria-label={t("tabRead")} className="size-3.5 text-muted-foreground" /> : <span role="img" aria-label={t("tabUnread")} className="size-2 rounded-full bg-accent" />}
               </div>
             </div>
           );

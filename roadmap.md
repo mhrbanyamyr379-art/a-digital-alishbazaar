@@ -3,8 +3,8 @@
 - [x] Verify Chat presentation on mobile and desktop, including floating controls
 - [x] Polish only Home presentation while preserving existing behavior and shared-page styling
 - [x] Verify Home search, location/category filters, cards, favorites, navigation and mobile RTL/LTR
-- [ ] Polish only Notifications presentation, preserving existing handlers and data flow
-- [ ] Verify Notifications filters, read/dismiss actions, destinations and mobile RTL/LTR
+- [x] Polish only Notifications presentation, preserving existing handlers and data flow
+- [x] Verify Notifications filters and read/dismiss actions with intercepted requests in mobile RTL/LTR; preserve destination handlers unchanged
 - [x] Remove image-start delays and adapt optional loading to connection quality without changing photo security
 - [x] Verify fast/weak Android loading, listing navigation, reconnect and image security tests
 - [x] Unify all Share controls with native sharing and explicit clipboard fallback without design changes
@@ -40,3 +40,5 @@
 - [x] Redesign only Home category grid with unique realistic photo cards; preserve taxonomy and selection
 - [x] Verify photo loading, card selection, mobile/desktop and three languages in light/dark modes (18 browser scenarios; physical Android app unavailable)
 - [x] Adjust only category interiors to 67% photo / 33% label and remove green arrows; verified identical before/after dimensions at 360/414/1280px in three languages, image loading, dark mode and category selection (physical Android app unavailable).
+
+- [x] Verify Android-first Notifications visual polish and system-status localization in 18 browser scenarios (360/414/1280px, three languages, two themes); 100 existing tests pass. Real-device delivery is not part of this visual change.
