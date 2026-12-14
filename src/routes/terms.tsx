@@ -9,13 +9,15 @@ export const Route = createFileRoute("/terms")({
   component: TermsPage,
   head: () => ({
     meta: [
-      { title: "Terms of Use — Alish" },
-      { name: "description", content: "The rules for using Alish: acceptable listings, user conduct, and account responsibilities." },
-      { property: "og:title", content: "Terms of Use — Alish" },
-      { property: "og:description", content: "Rules for buying, selling and messaging on Alish." },
+      { title: "شرایط استفاده از الیش | Alish" },
+      { name: "description", content: "قوانین استفاده از بازار آنلاین الیش؛ محتوای آگهی‌ها، مسئولیت حساب و معاملات بین کاربران." },
+      { property: "og:title", content: "شرایط استفاده از الیش | Alish" },
+      { property: "og:description", content: "قوانین استفاده از بازار آنلاین الیش؛ محتوای آگهی‌ها، مسئولیت حساب و معاملات بین کاربران." },
+      { property: "og:url", content: "https://a-digital-alishbazaar.lovable.app/terms" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://a-digital-alishbazaar.lovable.app/terms" }],
   }),
 });
 

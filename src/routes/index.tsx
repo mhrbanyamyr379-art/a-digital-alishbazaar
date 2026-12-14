@@ -54,7 +54,7 @@ type SearchParams = z.infer<typeof searchSchema>;
 export const Route = createFileRoute("/")({
   validateSearch: zodValidator(searchSchema),
   loaderDeps: ({ search }) => search,
-  loader: async ({ deps }) => ({ ...(await getBrowseSeo({ data: deps })), seo: browseSeo(deps, null) }),
+  loader: ({ deps }) => getBrowseSeo({ data: deps }),
   component: Home,
   head: ({ loaderData, match }) => {
     const seo = browseSeo(match.search, loaderData?.count ?? null);
@@ -261,7 +261,7 @@ function Home() {
               height={1122}
               className="home-brand-logo h-8 w-auto shrink-0 rounded-sm object-contain"
             />
-            <span className="font-display text-lg font-black tracking-tight">{t("appName")}</span>
+            <span className="home-brand-title font-display text-lg font-black tracking-tight">{t("appName")}</span>
           </Link>
           <div className="home-header-actions flex items-center gap-2">
             <button

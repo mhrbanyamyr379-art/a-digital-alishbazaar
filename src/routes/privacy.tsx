@@ -9,13 +9,15 @@ export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Alish" },
-      { name: "description", content: "How Alish collects, uses and protects your personal data, including your phone number and messages." },
-      { property: "og:title", content: "Privacy Policy — Alish" },
-      { property: "og:description", content: "How Alish handles and protects your data." },
+      { title: "حریم خصوصی در الیش | Alish" },
+      { name: "description", content: "نحوه جمع‌آوری، استفاده و حفاظت از اطلاعات حساب، شماره تماس، آگهی‌ها و پیام‌ها در الیش." },
+      { property: "og:title", content: "حریم خصوصی در الیش | Alish" },
+      { property: "og:description", content: "نحوه جمع‌آوری، استفاده و حفاظت از اطلاعات حساب، شماره تماس، آگهی‌ها و پیام‌ها در الیش." },
+      { property: "og:url", content: "https://a-digital-alishbazaar.lovable.app/privacy" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://a-digital-alishbazaar.lovable.app/privacy" }],
   }),
 });
 

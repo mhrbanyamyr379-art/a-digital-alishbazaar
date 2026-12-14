@@ -19,16 +19,17 @@ export const Route = createFileRoute("/contact")({
   component: ContactPage,
   head: () => ({
     meta: [
-      { title: "Contact Alish — Official Social Channels" },
+      { title: "تماس با الیش و شبکه‌های رسمی | Alish" },
       {
-        name: "description",
-        content: "Connect with Alish on Telegram, Facebook, Instagram and TikTok, and get help with listings, messages and your account.",
+        name: "description", content: "راه‌های تماس و دریافت کمک درباره آگهی‌ها و حساب الیش؛ کانال‌های رسمی تلگرام، فیسبوک، انستاگرام و تیک‌تاک.",
       },
-      { property: "og:title", content: "Contact Alish — Official Social Channels" },
-      { property: "og:description", content: "Find Alish’s official Telegram, Facebook, Instagram and TikTok channels." },
+      { property: "og:title", content: "تماس با الیش و شبکه‌های رسمی | Alish" },
+      { property: "og:description", content: "راه‌های تماس و دریافت کمک درباره آگهی‌ها و حساب الیش؛ کانال‌های رسمی تلگرام، فیسبوک، انستاگرام و تیک‌تاک." },
+      { property: "og:url", content: "https://a-digital-alishbazaar.lovable.app/contact" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://a-digital-alishbazaar.lovable.app/contact" }],
   }),
 });
 

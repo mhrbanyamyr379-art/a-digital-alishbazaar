@@ -12,16 +12,17 @@ export const Route = createFileRoute("/help")({
   component: HelpPage,
   head: () => ({
     meta: [
-      { title: "Help Center — Alish" },
+      { title: "راهنمای خرید و فروش در الیش | Alish" },
       {
-        name: "description",
-        content: "Get help with buying, selling, messaging and account safety on Alish.",
+        name: "description", content: "راهنمای استفاده از الیش برای خرید، فروش، پیام‌ها و امنیت حساب؛ دسترسی به پرسش‌های رایج و راه‌های تماس.",
       },
-      { property: "og:title", content: "Help Center — Alish" },
-      { property: "og:description", content: "Help with buying, selling and staying safe on Alish." },
+      { property: "og:title", content: "راهنمای خرید و فروش در الیش | Alish" },
+      { property: "og:description", content: "راهنمای استفاده از الیش برای خرید، فروش، پیام‌ها و امنیت حساب؛ دسترسی به پرسش‌های رایج و راه‌های تماس." },
+      { property: "og:url", content: "https://a-digital-alishbazaar.lovable.app/help" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://a-digital-alishbazaar.lovable.app/help" }],
   }),
 });
 

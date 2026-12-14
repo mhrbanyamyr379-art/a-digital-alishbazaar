@@ -1,84 +1,63 @@
-import { createFileRoute } from "@tanstack/react-router";
-import type {} from "@tanstack/react-start";
+import { createFileRoute } from '@tanstack/react-router';
+import type {} from '@tanstack/react-start';
+import { SITE_URL, browsePath, xmlEscape } from '@/lib/seo';
+import { categoryById } from '@/data/categories';
+import { provinceById } from '@/data/provinces';
 
-const BASE_URL = "https://a-digital-alishbazaar.lovable.app";
-
-interface SitemapEntry {
-  path: string;
-  lastmod?: string;
-  changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
-  priority?: string;
-}
-
-export const Route = createFileRoute("/sitemap.xml")({
-  server: {
-    handlers: {
-      GET: async () => {
-        const entries: SitemapEntry[] = [
-          { path: "/", changefreq: "daily", priority: "1.0" },
-          { path: "/auth", changefreq: "monthly", priority: "0.3" },
-        ];
-
+export const Route = createFileRoute('/sitemap.xml')({
+  server: { handlers: { GET: async () => {
+    try {
+      const { seoPublicClient } = await import('@/lib/seo-public.server');
+      const client = seoPublicClient();
+      const now = new Date().toISOString();
+      const readPage = async (from: number) => {
+        const result = await client.from('listings').select('id,seller_id,category,province')
+          .eq('status','active').or(`expires_at.is.null,expires_at.gt.${now}`)
+          .order('id').range(from,from+499);
+        if (result.error) throw result.error;
+        return result.data ?? [];
+      };
+      // Fail before returning an apparently successful empty sitemap when public access fails.
+      const first = await readPage(0);
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream<Uint8Array>({ async start(controller) {
         try {
-          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const { data: listings } = await supabaseAdmin
-            .from("listings")
-            .select("id, updated_at")
-            .eq("status", "active")
-            .limit(5000);
-          for (const l of listings ?? []) {
-            entries.push({
-              path: `/listing/${l.id}`,
-              lastmod: l.updated_at ? new Date(l.updated_at).toISOString() : undefined,
-              changefreq: "weekly",
-              priority: "0.8",
-            });
+          const emit = (text: string) => controller.enqueue(encoder.encode(text));
+          const entry = (path: string) => emit(`<url><loc>${xmlEscape(SITE_URL+path)}</loc></url>\n`);
+          emit('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n');
+          for (const path of ['/', '/about', '/faq', '/help', '/contact', '/privacy', '/terms']) entry(path);
+          const browse = new Set<string>(), sellers = new Set<string>();
+          let page = first, from = 0, urls = 7;
+          while (page.length) {
+            for (const l of page) {
+              if (++urls > 48000) throw new Error('Sitemap needs splitting');
+              entry(`/listing/${l.id}`);
+              if (categoryById(l.category)) browse.add(browsePath(l.category));
+              if (provinceById(l.province)) {
+                browse.add(browsePath('',l.province));
+                if (categoryById(l.category)) browse.add(browsePath(l.category,l.province));
+              }
+              sellers.add(l.seller_id);
+            }
+            if (page.length < 500) break;
+            from += 500;
+            page = await readPage(from);
           }
-
-          const { data: sellers } = await supabaseAdmin
-            .from("profiles")
-            .select("id, updated_at")
-            .eq("is_banned", false)
-            .limit(5000);
-          for (const s of sellers ?? []) {
-            entries.push({
-              path: `/seller/${s.id}`,
-              lastmod: s.updated_at ? new Date(s.updated_at).toISOString() : undefined,
-              changefreq: "weekly",
-              priority: "0.5",
-            });
+          for (const path of browse) entry(path);
+          // Include only publicly visible sellers with live content, never empty account pages.
+          const ids = [...sellers];
+          for (let i=0;i<ids.length;i+=500) {
+            const result = await client.from('profiles').select('id').eq('is_banned',false).in('id',ids.slice(i,i+500));
+            if (result.error) throw result.error;
+            for (const seller of result.data ?? []) entry(`/seller/${seller.id}`);
           }
-        } catch {
-          // If DB fetch fails, still return static entries
-        }
-
-        const urls = entries.map((e) =>
-          [
-            `  <url>`,
-            `    <loc>${BASE_URL}${e.path}</loc>`,
-            e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>` : null,
-            e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
-            e.priority ? `    <priority>${e.priority}</priority>` : null,
-            `  </url>`,
-          ]
-            .filter(Boolean)
-            .join("\n"),
-        );
-
-        const xml = [
-          `<?xml version="1.0" encoding="UTF-8"?>`,
-          `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
-          ...urls,
-          `</urlset>`,
-        ].join("\n");
-
-        return new Response(xml, {
-          headers: {
-            "Content-Type": "application/xml",
-            "Cache-Control": "public, max-age=3600",
-          },
-        });
-      },
-    },
-  },
+          // updated_at also tracks counters/actions, not necessarily significant page edits; omit lastmod.
+          emit('</urlset>'); controller.close();
+        } catch (error) { controller.error(error); }
+      } });
+      return new Response(stream, { headers: { 'Content-Type':'application/xml; charset=utf-8', 'Cache-Control':'public, max-age=300' } });
+    } catch {
+      return new Response('Sitemap temporarily unavailable', { status:503, headers:{ 'Cache-Control':'no-store' } });
+    }
+  } } },
 });

@@ -239,7 +239,7 @@ html {
   );
 }
 
-.alish-home .home-header--photo h1 {
+.alish-home .home-header--photo .home-brand-title {
   color: var(--primary-foreground);
   text-shadow: 0 1px 2px var(--primary), 0 2px 6px var(--primary), 0 0 12px var(--primary);
 }
@@ -292,7 +292,7 @@ html {
   gap: 12px;
 }
 
-.alish-home .home-header h1 {
+.alish-home .home-header .home-brand-title {
   font-size: 20px;
   font-weight: 800;
   letter-spacing: 0;

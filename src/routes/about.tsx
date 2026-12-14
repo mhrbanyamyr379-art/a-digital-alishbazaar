@@ -11,16 +11,17 @@ export const Route = createFileRoute("/about")({
   component: AboutPage,
   head: () => ({
     meta: [
-      { title: "About Alish — Afghanistan's Marketplace" },
+      { title: "درباره الیش؛ بازار آنلاین افغانستان | Alish" },
       {
-        name: "description",
-        content: "Learn about Alish, the online marketplace for buying and selling across all 34 provinces of Afghanistan in Dari, Pashto and English.",
+        name: "description", content: "با الیش، بازار آنلاین آگهی‌های خرید و فروش در افغانستان آشنا شوید؛ با پشتیبانی از دری، پشتو و انگلیسی.",
       },
-      { property: "og:title", content: "About Alish" },
-      { property: "og:description", content: "Afghanistan's marketplace in Dari, Pashto and English." },
+      { property: "og:title", content: "درباره الیش؛ بازار آنلاین افغانستان | Alish" },
+      { property: "og:description", content: "با الیش، بازار آنلاین آگهی‌های خرید و فروش در افغانستان آشنا شوید؛ با پشتیبانی از دری، پشتو و انگلیسی." },
+      { property: "og:url", content: "https://a-digital-alishbazaar.lovable.app/about" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://a-digital-alishbazaar.lovable.app/about" }],
   }),
 });
 

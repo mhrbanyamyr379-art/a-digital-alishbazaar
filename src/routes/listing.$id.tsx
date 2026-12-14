@@ -23,6 +23,8 @@ import { cn } from "@/lib/utils";
 import { getDiscount } from "@/lib/discount";
 import { useShare } from "@/hooks/useShare";
 import { shareData } from "@/lib/share";
+import { getListingSeo } from "@/lib/seo.functions";
+import { SITE_URL, listingIndexable, browsePath, jsonLd } from "@/lib/seo";
 
 
 import {
@@ -33,35 +35,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-const SITE_URL = "https://a-digital-alishbazaar.lovable.app";
-
-async function fetchListingMeta(id: string) {
-  try {
-    const { data } = await supabase
-      .from("listings")
-      .select("id,title,description,price,currency,category,province,status")
-      .eq("id", id)
-      .maybeSingle();
-    return (data as {
-      id: string;
-      title: string;
-      description: string | null;
-      price: number | null;
-      currency: string | null;
-      category: string | null;
-      province: string | null;
-      status: string | null;
-    } | null) ?? null;
-  } catch {
-    return null;
-  }
-}
-
 export const Route = createFileRoute("/listing/$id")({
   component: ListingDetail,
   loader: ({ params, context }) => context.queryClient.fetchQuery({
     queryKey: ["listing-meta", params.id],
-    queryFn: () => fetchListingMeta(params.id),
+    queryFn: () => /^[0-9a-f-]{36}$/i.test(params.id) ? getListingSeo({ data: { id: params.id } }) : Promise.resolve(null),
     staleTime: 60_000,
   }),
   pendingMinMs: 0,
@@ -70,7 +48,8 @@ export const Route = createFileRoute("/listing/$id")({
     if (!loaderData) {
       return {
         meta: [
-          { title: "Listing — Alish الیش" },
+          { title: "آگهی در الیش | Alish" },
+          { name: "robots", content: "noindex,follow" },
           { name: "description", content: "View an ad on Alish, Afghanistan's local marketplace." },
           { property: "og:title", content: "Listing — Alish الیش" },
           { property: "og:description", content: "View an ad on Alish, Afghanistan's local marketplace." },
@@ -82,16 +61,21 @@ export const Route = createFileRoute("/listing/$id")({
       };
     }
     const cat = loaderData.category ? categoryById(loaderData.category) : null;
-    const catName = cat ? cat.en : null;
-    const title = `${loaderData.title}${catName ? ` — ${catName}` : ""} | Alish الیش`;
+    const catName = cat ? cat.fa : null;
+    const province = provinceById(loaderData.province);
+    const live = listingIndexable(loaderData);
+    const title = `${loaderData.title}${province ? ` در ${province.fa}` : ""}${catName ? ` — ${catName}` : ""} | Alish الیش`;
     const priceText =
       loaderData.price != null ? `${loaderData.price} ${loaderData.currency ?? ""}`.trim() : null;
     const description =
       (loaderData.description?.replace(/\s+/g, " ").trim().slice(0, 155) ||
-        `${loaderData.title}${priceText ? ` for ${priceText}` : ""} on Alish, Afghanistan's marketplace.`);
+        `${loaderData.title}${priceText ? `؛ ${priceText}` : ""}${province ? ` در ${province.fa}` : ""} در بازار آنلاین الیش افغانستان.`);
     return {
       meta: [
         { title },
+        { name: "robots", content: live ? "index,follow" : "noindex,follow" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
@@ -101,17 +85,24 @@ export const Route = createFileRoute("/listing/$id")({
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
+        { type: "application/ld+json", children: jsonLd({
+          "@context":"https://schema.org", "@type":"BreadcrumbList", itemListElement: [
+            { "@type":"ListItem", position:1, name:"الیش", item:SITE_URL+"/" },
+            ...(cat ? [{ "@type":"ListItem", position:2, name:cat.fa, item:SITE_URL+browsePath(cat.id) }] : []),
+            { "@type":"ListItem", position:cat ? 3 : 2, name:loaderData.title, item:url },
+          ],
+        }) },
         {
           type: "application/ld+json",
-          children: JSON.stringify({
+          children: jsonLd({
             "@context": "https://schema.org",
-            "@type": "Product",
+            "@type": ["jobs", "services", "education", "business"].includes(loaderData.category) ? "CreativeWork" : "Product",
             name: loaderData.title,
             description,
             category: catName ?? undefined,
             url,
             offers:
-              loaderData.price != null
+              live && !["jobs", "services", "education", "business"].includes(loaderData.category) && loaderData.price != null && loaderData.price >= 0 && ["AFN", "USD", "EUR", "PKR"].includes(loaderData.currency)
                 ? {
                     "@type": "Offer",
                     price: loaderData.price,
@@ -162,6 +153,7 @@ async function fetchListing(id: string) {
 
 function ListingDetail() {
   const { id } = Route.useParams();
+  const publicMeta = Route.useLoaderData();
   const { t, locName, lang } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -252,6 +244,19 @@ function ListingDetail() {
     },
   });
 
+
+  if (isLoading && publicMeta)
+    return (
+      <div className="min-h-screen bg-background pb-32">
+        <TopBar />
+        <article className="mx-auto max-w-3xl px-4 py-6">
+          <h1 className="text-lg font-bold">{publicMeta.title}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{provinceById(publicMeta.province)?.fa} · {formatPrice(publicMeta.price, publicMeta.currency, lang)}</p>
+          <p className="mt-4 whitespace-pre-wrap text-sm">{publicMeta.description}</p>
+          <Link to="/" search={{ cat: publicMeta.category }} className="mt-4 inline-block text-primary">{locName(categoryById(publicMeta.category) ?? { fa:"الیش", ps:"الیش", en:"Alish" })}</Link>
+        </article>
+      </div>
+    );
 
   if (isLoading)
     return (
@@ -381,10 +386,10 @@ function ListingDetail() {
         </div>
         <h1 className="mt-1 text-lg font-bold leading-snug">{l.title}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
+          <Link to="/" search={{ prov: l.province }} className="flex items-center gap-1">
             <MapPin className="size-3.5" />
             {prov ? locName(prov) : ""}{l.city ? ` · ${l.city}` : ""}
-          </span>
+          </Link>
           <span>{timeAgo(l.created_at, lang)}</span>
           <span className="flex items-center gap-1">
             <Eye className="size-3.5" />
@@ -398,10 +403,10 @@ function ListingDetail() {
 
         <div className="mt-3 flex flex-wrap gap-2">
           {cat && (
-            <span className="flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-semibold">
+            <Link to="/" search={{ cat: cat.id }} className="flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-semibold">
               <cat.icon className="size-3.5" />
               {locName(cat)}
-            </span>
+            </Link>
           )}
           {sub && (
             <Link

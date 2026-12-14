@@ -5,5 +5,11 @@ Disallow: /profile
 Disallow: /chat
 Disallow: /post
 Disallow: /favorites
+Disallow: /admin
+Disallow: /my-listings
+Disallow: /notifications
+Disallow: /settings
+Disallow: /api/
+Allow: /api/public/photo
 
 Sitemap: https://a-digital-alishbazaar.lovable.app/sitemap.xml

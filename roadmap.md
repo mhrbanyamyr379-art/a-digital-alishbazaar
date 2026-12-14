@@ -43,6 +43,6 @@
 
 - [x] Verify Android-first Notifications visual polish and system-status localization in 18 browser scenarios (360/414/1280px, three languages, two themes); 100 existing tests pass. Real-device delivery is not part of this visual change.
 
-- [ ] Professional SEO: public server rendering and localized metadata on existing Home/category/province URLs
-- [ ] Professional SEO: listing metadata/schema, sitemap/robots and internal links
-- [ ] Professional SEO: verify tests, Android-sized browser, published baseline and Google evidence
+- [x] Professional SEO: public server rendering and localized metadata on existing Home/category/province URLs
+- [x] Professional SEO: listing metadata/schema, sitemap/robots and internal links
+- [x] Professional SEO: verify tests, Android-sized browser, published baseline and Google evidence

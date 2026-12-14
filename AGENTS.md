@@ -37,3 +37,7 @@
 - Preserve Home category intrinsic dimensions with an aria-hidden, non-interactive sizing shell; position visible photo/label at the approved proportions so row sizes and surrounding layout do not change.
 
 - Localize only exact system listing-status bodies in Notifications; preserve user-authored text and stored rows.
+
+- Keep SEO helpers in seo.ts and public reads in seo-public.server.ts via seo.functions.ts; anonymous projections preserve account privacy.
+- Keep category/province SEO on existing query URLs; index only real live content and noindex detailed filters to avoid duplicates.
+- Stream paginated public sitemap reads, omit non-content timestamps and fail incomplete reads; never substitute admin access.
