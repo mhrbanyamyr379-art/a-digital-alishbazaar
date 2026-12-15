@@ -611,6 +611,58 @@ export type Database = {
         }
         Relationships: []
       }
+      push_outbox: {
+        Row: {
+          attempts: number
+          conversation_id: string
+          created_at: string
+          fcm_message_id: string | null
+          id: string
+          last_error: string | null
+          locked_by: string | null
+          locked_until: string | null
+          message_id: string
+          preview: string
+          recipient_id: string
+          sender_id: string
+          sent_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          conversation_id: string
+          created_at?: string
+          fcm_message_id?: string | null
+          id?: string
+          last_error?: string | null
+          locked_by?: string | null
+          locked_until?: string | null
+          message_id: string
+          preview: string
+          recipient_id: string
+          sender_id: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          conversation_id?: string
+          created_at?: string
+          fcm_message_id?: string | null
+          id?: string
+          last_error?: string | null
+          locked_by?: string | null
+          locked_until?: string | null
+          message_id?: string
+          preview?: string
+          recipient_id?: string
+          sender_id?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       recently_viewed: {
         Row: {
           id: string
@@ -744,6 +796,42 @@ export type Database = {
           position?: number
         }
         Relationships: []
+      }
+      user_push_tokens: {
+        Row: {
+          created_at: string
+          id: string
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          platform?: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_push_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -937,11 +1025,16 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      register_push_token: {
+        Args: { _platform?: string; _token: string }
+        Returns: Json
+      }
       require_moderator: { Args: Record<PropertyKey, never>; Returns: string }
       set_conversation_archived: {
         Args: { _archived: boolean; _conv_id: string }
         Returns: undefined
       }
+      unregister_push_token: { Args: { _token: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
