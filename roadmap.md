@@ -46,3 +46,6 @@
 - [x] Professional SEO: public server rendering and localized metadata on existing Home/category/province URLs
 - [x] Professional SEO: listing metadata/schema, sitemap/robots and internal links
 - [x] Professional SEO: verify tests, Android-sized browser, published baseline and Google evidence
+
+- [x] Inspect Android-first push prerequisites and link Firebase Messaging.
+- [ ] Enable receiving phone notifications and connect chat/listing events — blocked: Firebase connection has no web app configuration/VAPID; owner skipped connection update. Native Median delivery also requires compatible installed-app push configuration and physical Android testing. Existing app behavior is unchanged.
