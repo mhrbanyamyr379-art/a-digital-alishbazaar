@@ -41,6 +41,7 @@ import { Route as AuthenticatedChatIdRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedEditIdRouteImport } from './routes/_authenticated/edit.$id'
 import { Route as ApiPublicNotifyExpiringRouteImport } from './routes/api/public/notify-expiring'
 import { Route as ApiPublicPhotoRouteImport } from './routes/api/public/photo'
+import { Route as ApiPublicProcessPushOutboxRouteImport } from './routes/api/public/process-push-outbox'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -203,6 +204,12 @@ const ApiPublicPhotoRoute = ApiPublicPhotoRouteImport.update({
   path: '/api/public/photo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicProcessPushOutboxRoute =
+  ApiPublicProcessPushOutboxRouteImport.update({
+    id: '/api/public/process-push-outbox',
+    path: '/api/public/process-push-outbox',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -235,6 +242,7 @@ export interface FileRoutesByFullPath {
   '/edit/$id': typeof AuthenticatedEditIdRoute
   '/api/public/notify-expiring': typeof ApiPublicNotifyExpiringRoute
   '/api/public/photo': typeof ApiPublicPhotoRoute
+  '/api/public/process-push-outbox': typeof ApiPublicProcessPushOutboxRoute
   '/chat/': typeof AuthenticatedChatIndexRoute
 }
 export interface FileRoutesByTo {
@@ -267,6 +275,7 @@ export interface FileRoutesByTo {
   '/edit/$id': typeof AuthenticatedEditIdRoute
   '/api/public/notify-expiring': typeof ApiPublicNotifyExpiringRoute
   '/api/public/photo': typeof ApiPublicPhotoRoute
+  '/api/public/process-push-outbox': typeof ApiPublicProcessPushOutboxRoute
   '/chat': typeof AuthenticatedChatIndexRoute
 }
 export interface FileRoutesById {
@@ -302,6 +311,7 @@ export interface FileRoutesById {
   '/_authenticated/edit/$id': typeof AuthenticatedEditIdRoute
   '/api/public/notify-expiring': typeof ApiPublicNotifyExpiringRoute
   '/api/public/photo': typeof ApiPublicPhotoRoute
+  '/api/public/process-push-outbox': typeof ApiPublicProcessPushOutboxRoute
   '/_authenticated/chat/': typeof AuthenticatedChatIndexRoute
 }
 export interface FileRouteTypes {
@@ -337,6 +347,7 @@ export interface FileRouteTypes {
     | '/edit/$id'
     | '/api/public/notify-expiring'
     | '/api/public/photo'
+    | '/api/public/process-push-outbox'
     | '/chat/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -369,6 +380,7 @@ export interface FileRouteTypes {
     | '/edit/$id'
     | '/api/public/notify-expiring'
     | '/api/public/photo'
+    | '/api/public/process-push-outbox'
     | '/chat'
   id:
     | '__root__'
@@ -403,6 +415,7 @@ export interface FileRouteTypes {
     | '/_authenticated/edit/$id'
     | '/api/public/notify-expiring'
     | '/api/public/photo'
+    | '/api/public/process-push-outbox'
     | '/_authenticated/chat/'
   fileRoutesById: FileRoutesById
 }
@@ -426,6 +439,7 @@ export interface RootRouteChildren {
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicNotifyExpiringRoute: typeof ApiPublicNotifyExpiringRoute
   ApiPublicPhotoRoute: typeof ApiPublicPhotoRoute
+  ApiPublicProcessPushOutboxRoute: typeof ApiPublicProcessPushOutboxRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -654,6 +668,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPhotoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/process-push-outbox': {
+      id: '/api/public/process-push-outbox'
+      path: '/api/public/process-push-outbox'
+      fullPath: '/api/public/process-push-outbox'
+      preLoaderRoute: typeof ApiPublicProcessPushOutboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -722,6 +743,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicNotifyExpiringRoute: ApiPublicNotifyExpiringRoute,
   ApiPublicPhotoRoute: ApiPublicPhotoRoute,
+  ApiPublicProcessPushOutboxRoute: ApiPublicProcessPushOutboxRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

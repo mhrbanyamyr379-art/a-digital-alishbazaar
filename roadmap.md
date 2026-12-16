@@ -48,4 +48,6 @@
 - [x] Professional SEO: verify tests, Android-sized browser, published baseline and Google evidence
 
 - [x] Inspect Android-first push prerequisites and link Firebase Messaging.
-- [ ] Enable receiving phone notifications and connect chat/listing events — blocked: Firebase connection has no web app configuration/VAPID; owner skipped connection update. Native Median delivery also requires compatible installed-app push configuration and physical Android testing. Existing app behavior is unchanged.
+- [x] Verify Stage 1 native Android token/outbox tables, secure RPC permissions, participant validation and preservation of existing message notifications.
+- [ ] Implement Stages 2–4: secure FCM outbox dispatcher, managed two-minute schedule, Median token lifecycle and notification-tap navigation; preserve chat, authentication and in-app notifications.
+- [ ] Verify dispatcher security and regression tests; identify real-token delivery and foreground/background/terminated APK checks that still require a physical Android device.

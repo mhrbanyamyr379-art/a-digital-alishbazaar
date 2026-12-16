@@ -41,3 +41,4 @@
 - Keep SEO helpers in seo.ts and public reads in seo-public.server.ts via seo.functions.ts; anonymous projections preserve account privacy.
 - Keep category/province SEO on existing query URLs; index only real live content and noindex detailed filters to avoid duplicates.
 - Stream paginated public sitemap reads, omit non-content timestamps and fail incomplete reads; never substitute admin access.
+- Native Android push uses only Median `firebaseMessaging` and the authenticated token RPC; the durable outbox and managed cron own delivery, while existing chat, auth and in-app notifications remain unchanged.

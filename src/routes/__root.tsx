@@ -49,6 +49,7 @@ import { ThemeProvider } from "@/lib/theme";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ShareFallback } from "@/components/ShareFallback";
 import { WelcomeScreen } from "@/components/WelcomeScreen";
+import { MedianPush } from "@/components/MedianPush";
 import { registerServiceWorker } from "@/lib/register-sw";
 
 function NotFoundComponent() {
@@ -194,6 +195,7 @@ function RootComponent() {
         <I18nProvider>
           <AuthProvider>
             <AuthInvalidator />
+            <MedianPush />
             <OfflineBanner />
             <Outlet />
             <ShareFallback />

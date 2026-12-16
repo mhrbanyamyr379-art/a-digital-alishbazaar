@@ -616,6 +616,7 @@ export type Database = {
           attempts: number
           conversation_id: string
           created_at: string
+          delivered_tokens: string[]
           fcm_message_id: string | null
           id: string
           last_error: string | null
@@ -633,6 +634,7 @@ export type Database = {
           attempts?: number
           conversation_id: string
           created_at?: string
+          delivered_tokens?: string[]
           fcm_message_id?: string | null
           id?: string
           last_error?: string | null
@@ -649,6 +651,7 @@ export type Database = {
           attempts?: number
           conversation_id?: string
           created_at?: string
+          delivered_tokens?: string[]
           fcm_message_id?: string | null
           id?: string
           last_error?: string | null
@@ -970,6 +973,32 @@ export type Database = {
         Returns: undefined
       }
       am_i_blocked_by: { Args: { _other_id: string }; Returns: boolean }
+      claim_push_outbox: {
+        Args: { _limit?: number; _worker: string }
+        Returns: {
+          attempts: number
+          conversation_id: string
+          created_at: string
+          delivered_tokens: string[]
+          fcm_message_id: string | null
+          id: string
+          last_error: string | null
+          locked_by: string | null
+          locked_until: string | null
+          message_id: string
+          preview: string
+          recipient_id: string
+          sender_id: string
+          sent_at: string | null
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "push_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       delete_message_for_everyone: {
         Args: { _message_id: string }
         Returns: undefined
@@ -1025,13 +1054,33 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      record_push_delivery: {
+        Args: {
+          _fcm_message_id: string
+          _id: string
+          _token: string
+          _worker: string
+        }
+        Returns: undefined
+      }
       register_push_token: {
         Args: { _platform?: string; _token: string }
         Returns: Json
       }
+      remove_push_token: { Args: { _token: string }; Returns: undefined }
       require_moderator: { Args: Record<PropertyKey, never>; Returns: string }
       set_conversation_archived: {
         Args: { _archived: boolean; _conv_id: string }
+        Returns: undefined
+      }
+      settle_push_outbox: {
+        Args: {
+          _error?: string
+          _id: string
+          _outcome: string
+          _retry_after?: number
+          _worker: string
+        }
         Returns: undefined
       }
       unregister_push_token: { Args: { _token: string }; Returns: Json }
