@@ -4,6 +4,7 @@ const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
 
 import {
+  finishMedianPushSignOut,
   getMedianPushBridge,
   parseMedianNotificationOpen,
   registerMedianPushToken,
@@ -37,6 +38,7 @@ function fakeBridge(overrides: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
+  finishMedianPushSignOut();
   rpc.mockReset();
   rpc.mockResolvedValue({ error: null });
   const values = new Map<string, string>();
@@ -64,6 +66,28 @@ describe("Median FCM bridge", () => {
     await unregisterMedianPushToken(host);
     expect(rpc).toHaveBeenCalledWith("unregister_push_token", { _token: token });
     expect(calls).toEqual(["deleteToken"]);
+  });
+
+  it("waits for an in-flight registration so logout cannot resurrect the token", async () => {
+    let finishRegistration: (() => void) | undefined;
+    const { host, calls } = fakeBridge({
+      register: ({ callback }: { callback: (value: unknown) => void }) => {
+        finishRegistration = () => callback({ token });
+      },
+    });
+    const registration = registerMedianPushToken(host);
+    await vi.waitFor(() => expect(finishRegistration).toBeTypeOf("function"));
+    const unregistration = unregisterMedianPushToken(host);
+    await Promise.resolve();
+    expect(calls).not.toContain("deleteToken");
+    finishRegistration!();
+    await expect(registration).resolves.toBe("registered");
+    await unregistration;
+    expect(rpc.mock.calls.map(([name]) => name)).toEqual([
+      "register_push_token",
+      "unregister_push_token",
+    ]);
+    expect(calls).toContain("deleteToken");
   });
 });
 

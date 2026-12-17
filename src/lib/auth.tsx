@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { unregisterMedianPushToken } from "@/lib/median-push";
+import { finishMedianPushSignOut, unregisterMedianPushToken } from "@/lib/median-push";
 
 export interface Profile {
   id: string;
@@ -109,7 +109,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Unlink only the native Android device before the session disappears.
     // Cleanup is best-effort and never blocks the existing sign-out flow.
     await unregisterMedianPushToken().catch(() => {});
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } finally {
+      finishMedianPushSignOut();
+    }
     setProfile(null);
     setIsAdmin(false);
   };

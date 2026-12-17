@@ -86,7 +86,7 @@ function markPrompted() {
 
 export type PushRegistrationStatus = "registered" | "unavailable" | "denied" | "error";
 
-export async function registerMedianPushToken(host: unknown = window): Promise<PushRegistrationStatus> {
+async function performMedianPushRegistration(host: unknown): Promise<PushRegistrationStatus> {
   const median = getMedianPushBridge(host);
   if (!median) return "unavailable";
   try {
@@ -123,9 +123,25 @@ export async function registerMedianPushToken(host: unknown = window): Promise<P
   }
 }
 
+let registrationInFlight: Promise<PushRegistrationStatus> | null = null;
+let unlinkInFlight = false;
+
+export function registerMedianPushToken(host: unknown = window): Promise<PushRegistrationStatus> {
+  if (unlinkInFlight) return Promise.resolve("unavailable");
+  if (registrationInFlight) return registrationInFlight;
+  const operation = performMedianPushRegistration(host);
+  registrationInFlight = operation;
+  void operation.finally(() => {
+    if (registrationInFlight === operation) registrationInFlight = null;
+  });
+  return operation;
+}
+
 export async function unregisterMedianPushToken(host: unknown = window): Promise<void> {
   const median = getMedianPushBridge(host);
   if (!median) return;
+  unlinkInFlight = true;
+  await registrationInFlight?.catch(() => "error");
   const fcm = median.firebaseMessaging;
   try {
     const current = await callbackResult((callback) => fcm.getToken({ callback }));
@@ -136,6 +152,11 @@ export async function unregisterMedianPushToken(host: unknown = window): Promise
   } finally {
     await callbackResult((callback) => fcm.deleteToken({ callback })).catch(() => {});
   }
+}
+
+// AuthProvider releases this guard only after the existing sign-out completes.
+export function finishMedianPushSignOut() {
+  unlinkInFlight = false;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

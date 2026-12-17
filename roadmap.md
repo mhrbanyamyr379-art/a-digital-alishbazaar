@@ -49,5 +49,6 @@
 
 - [x] Inspect Android-first push prerequisites and link Firebase Messaging.
 - [x] Verify Stage 1 native Android token/outbox tables, secure RPC permissions, participant validation and preservation of existing message notifications.
-- [ ] Implement Stages 2–4: secure FCM outbox dispatcher, managed two-minute schedule, Median token lifecycle and notification-tap navigation; preserve chat, authentication and in-app notifications.
-- [ ] Verify dispatcher security and regression tests; identify real-token delivery and foreground/background/terminated APK checks that still require a physical Android device.
+- [x] Implement Stages 2–4: secure FCM outbox dispatcher, managed two-minute schedule, Median token lifecycle and notification-tap navigation; preserve chat, authentication and in-app notifications.
+- [x] Verify dispatcher security, real Firebase invalid-token cleanup, rollback-only trigger/lease tests, 125 regression tests and Android-sized simulated Median registration/navigation/logout with no test rows left.
+- [ ] Physical Android APK verification — real FCM token, visible delivery and notification taps in foreground, background and terminated states require an installed Median app; no physical device is available here and the app has not been published.

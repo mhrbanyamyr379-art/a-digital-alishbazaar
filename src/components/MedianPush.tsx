@@ -10,7 +10,7 @@ import {
 
 export function MedianPush() {
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { user, profile, loading } = useAuth();
   const openRef = useRef<(event: MedianNotificationOpen) => void>(() => {});
   const syncRef = useRef<() => void>(() => {});
   const pendingRef = useRef<MedianNotificationOpen | null>(null);
@@ -18,6 +18,10 @@ export function MedianPush() {
 
   useEffect(() => {
     openRef.current = (event) => {
+      if (loading) {
+        pendingRef.current = event;
+        return;
+      }
       const now = Date.now();
       for (const [key, time] of recentRef.current) {
         if (now - time > 5000) recentRef.current.delete(key);
@@ -26,10 +30,6 @@ export function MedianPush() {
       recentRef.current.set(event.eventId, now);
 
       const path = `/chat/${event.conversationId}`;
-      if (loading) {
-        pendingRef.current = event;
-        return;
-      }
       if (router.state.location.pathname === path) return;
       // The existing protected route preserves this destination through sign-in.
       void router.navigate({ to: "/chat/$id", params: { id: event.conversationId } });
@@ -60,10 +60,10 @@ export function MedianPush() {
   useEffect(() => {
     let active = true;
     const sync = () => {
-      if (active && user) void registerMedianPushToken().catch(() => {});
+      if (active && user && profile) void registerMedianPushToken().catch(() => {});
     };
     syncRef.current = sync;
-    if (!loading && user) sync();
+    if (!loading && user && profile) sync();
     const onVisibility = () => {
       if (document.visibilityState === "visible") sync();
     };
@@ -73,7 +73,7 @@ export function MedianPush() {
       syncRef.current = () => {};
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [loading, user]);
+  }, [loading, user, profile]);
 
   return null;
 }
