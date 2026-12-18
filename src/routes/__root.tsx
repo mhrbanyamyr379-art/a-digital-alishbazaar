@@ -158,6 +158,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="fa" dir="rtl">
       <head>
         <HeadContent />
+        <meta name="google-site-verification" content="8U74KYuNI1Vfy7qJaxYizN9O9ZqFV4wk4ilgbcAP5Og" />
       </head>
       <body>
         {children}
