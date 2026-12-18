@@ -10,6 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { StorageImage } from "@/components/StorageImage";
 import { toLocalDigits, formatPrice } from "@/lib/format";
 import { dbErrorKey } from "@/lib/db-errors";
+import { listingExpiryIso } from "@/lib/listing-validity";
 import { BottomNav } from "@/components/BottomNav";
 import { TopBar } from "@/components/TopBar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -136,7 +137,7 @@ function MyListingsPage() {
       .update({
         status: "active",
         published_at: new Date().toISOString(),
-        expires_at: new Date(Date.now() + 30 * 864e5).toISOString(),
+        expires_at: listingExpiryIso(),
       })
       .eq("id", id)
       .eq("seller_id", user!.id);

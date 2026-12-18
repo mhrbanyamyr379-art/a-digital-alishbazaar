@@ -19,6 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { dbErrorKey } from "@/lib/db-errors";
+import { listingExpiryIso } from "@/lib/listing-validity";
 import { normalizePhone } from "@/lib/phone";
 
 import { CATEGORIES, CONDITIONS, categoryById } from "@/data/categories";
@@ -204,7 +205,7 @@ export function ListingForm({
     setSaving(true);
     try {
       const nowIso = new Date().toISOString();
-      const expiresIso = new Date(Date.now() + 30 * 864e5).toISOString();
+      const expiresIso = listingExpiryIso(Date.parse(nowIso));
       const base = {
         title: title.trim(),
         description: description.trim(),

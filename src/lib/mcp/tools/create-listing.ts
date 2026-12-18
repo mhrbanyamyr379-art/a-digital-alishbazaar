@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
+import { listingExpiryIso } from "@/lib/listing-validity";
 
 export default defineTool({
   name: "create_listing",
@@ -24,13 +25,15 @@ export default defineTool({
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     const supabase = supabaseForUser(ctx);
     const { publish, ...fields } = input;
+    const publishedAt = Date.now();
     const { data, error } = await supabase
       .from("listings")
       .insert({
         ...fields,
         seller_id: ctx.getUserId()!,
         status: publish ? "active" : "draft",
-        published_at: publish ? new Date().toISOString() : null,
+        published_at: publish ? new Date(publishedAt).toISOString() : null,
+        expires_at: publish ? listingExpiryIso(publishedAt) : null,
       })
       .select()
       .maybeSingle();
