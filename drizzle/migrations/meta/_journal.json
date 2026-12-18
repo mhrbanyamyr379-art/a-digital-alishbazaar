@@ -204,6 +204,20 @@
       "when": 1797379605937,
       "tag": "0028_android_push_outbox_dispatcher",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797561967439,
+      "tag": "0029_secure_listing_review_and_chat_photo_deletion",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797562128861,
+      "tag": "0030_restrict_chat_message_deletion_to_server",
+      "breakpoints": true
     }
   ]
 }

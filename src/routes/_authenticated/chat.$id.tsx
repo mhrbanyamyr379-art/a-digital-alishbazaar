@@ -1,5 +1,6 @@
 import { Linkify } from "@/components/Linkify";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -34,6 +35,7 @@ import { ImageLightbox } from "@/components/ImageLightbox";
 import { PresenceLabel, isOnline } from "@/components/Presence";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { deleteChatMessageForEveryone } from "@/lib/chat-message-deletion.functions";
 
 export const Route = createFileRoute("/_authenticated/chat/$id")({
   component: ChatThread,
@@ -117,6 +119,7 @@ function ChatThread() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const deleteMessage = useServerFn(deleteChatMessageForEveryone);
   const online = useOnline();
 
   const [text, setText] = useState("");
@@ -443,7 +446,15 @@ function ChatThread() {
     });
 
   const deleteForMe = rpcMutation("delete_message_for_me");
-  const deleteForAll = rpcMutation("delete_message_for_everyone");
+  const deleteForAll = useMutation({
+    mutationFn: (messageId: string) => deleteMessage({ data: messageId }),
+    onSuccess: () => {
+      toast.success(t("messageDeleted"));
+      qc.invalidateQueries({ queryKey: ["messages", id] });
+      if (user) qc.invalidateQueries({ queryKey: ["conversations", user.id] });
+    },
+    onError: () => toast.error(t("errorTitle")),
+  });
 
   const toggleArchive = async () => {
     if (!conv || !user) return;
@@ -834,7 +845,7 @@ function ChatThread() {
                           <button
                             onClick={() => {
                               setMenuOpen(null);
-                              deleteForAll.mutate({ _message_id: m.id });
+                              deleteForAll.mutate(m.id);
                             }}
                             className="flex w-full items-center gap-2 px-3 py-2 text-sm text-destructive hover:bg-secondary"
                           >

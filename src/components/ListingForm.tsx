@@ -19,7 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { dbErrorKey } from "@/lib/db-errors";
-import { listingExpiryIso } from "@/lib/listing-validity";
+import { listingExpiryIso, sellerPublicationStatus } from "@/lib/listing-validity";
 import { normalizePhone } from "@/lib/phone";
 
 import { CATEGORIES, CONDITIONS, categoryById } from "@/data/categories";
@@ -70,6 +70,7 @@ export interface ListingFormInitial {
   contact_whatsapp: string;
   tags: string[];
   status: string;
+  expires_at?: string | null;
   images: { url: string }[];
 }
 
@@ -206,6 +207,7 @@ export function ListingForm({
     try {
       const nowIso = new Date().toISOString();
       const expiresIso = listingExpiryIso(Date.parse(nowIso));
+      const storedStatus = sellerPublicationStatus(status, initial);
       const base = {
         title: title.trim(),
         description: description.trim(),
@@ -225,7 +227,7 @@ export function ListingForm({
         contact_whatsapp:
           contactMethod === "chat" ? null : contactWhatsapp.trim() ? normalizePhone(contactWhatsapp) : null,
         tags,
-        status,
+        status: storedStatus,
       };
 
       let listingId = initial?.id;
@@ -236,18 +238,17 @@ export function ListingForm({
           .insert({
             ...base,
             seller_id: user.id,
-            published_at: status === "active" ? nowIso : null,
-            expires_at: status === "active" ? expiresIso : null,
+            published_at: storedStatus === "active" ? nowIso : null,
+            expires_at: storedStatus === "active" ? expiresIso : null,
           })
           .select("id")
           .single();
         if (error) throw error;
         listingId = data.id;
       } else {
-        const patch =
-          status === "active" && initial?.status !== "active"
-            ? { ...base, published_at: nowIso, expires_at: expiresIso }
-            : base;
+        const patch = storedStatus === "pending" && initial?.status !== "pending"
+          ? { ...base, published_at: null, expires_at: null }
+          : base;
         const { error } = await supabase.from("listings").update(patch).eq("id", listingId!);
         if (error) throw error;
       }
@@ -274,7 +275,7 @@ export function ListingForm({
         if (imgErr) throw imgErr;
       }
 
-      toast.success(status === "draft" ? t("draftSaved") : mode === "edit" ? t("listingUpdated") : t("listingPublished"));
+      toast.success(status === "draft" ? t("draftSaved") : storedStatus === "pending" ? t("pending") : mode === "edit" ? t("listingUpdated") : t("listingPublished"));
       navigate({ to: "/listing/$id", params: { id: listingId! }, replace: true });
     } catch (err) {
       toast.error(t(dbErrorKey(err)));

@@ -75,6 +75,7 @@ function EditPage() {
     contact_whatsapp: data.contact_whatsapp ?? "",
     tags: data.tags ?? [],
     status: data.status,
+    expires_at: data.expires_at,
     images: imgs.map((im) => ({ url: im.url })),
   };
 

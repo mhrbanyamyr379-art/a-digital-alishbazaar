@@ -10,7 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { StorageImage } from "@/components/StorageImage";
 import { toLocalDigits, formatPrice } from "@/lib/format";
 import { dbErrorKey } from "@/lib/db-errors";
-import { listingExpiryIso } from "@/lib/listing-validity";
+import { listingExpiryIso, sellerPublicationStatus } from "@/lib/listing-validity";
 import { BottomNav } from "@/components/BottomNav";
 import { TopBar } from "@/components/TopBar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -116,35 +116,43 @@ function MyListingsPage() {
 
   const setStatus = async (id: string, status: "active" | "sold") => {
     const current = rows.find((l) => l.id === id);
-    if (!current || current.status === status || busyId) return;
+    if (!current || busyId) return;
+    const nextStatus = status === "active" ? sellerPublicationStatus(status, current) : status;
+    if (current.status === nextStatus) return;
     setBusyId(id);
     const { error } = await supabase
       .from("listings")
-      .update({ status })
+      .update({ status: nextStatus })
       .eq("id", id)
       .eq("seller_id", user!.id)
-      .neq("status", status);
+      .neq("status", nextStatus);
     setBusyId(null);
     invalidate(id);
     if (error) toast.error(t(dbErrorKey(error)));
-    else toast.success(t(status === "sold" ? "markSold" : "markActive"));
+    else toast.success(t(nextStatus === "sold" ? "markSold" : nextStatus === "pending" ? "pending" : "markActive"));
   };
   const renew = async (id: string) => {
-    if (busyId) return;
+    const current = rows.find((l) => l.id === id);
+    if (!current || busyId) return;
+    const nextStatus = sellerPublicationStatus("active", current);
     setBusyId(id);
     const { error } = await supabase
       .from("listings")
-      .update({
-        status: "active",
+      .update(nextStatus === "active" ? {
+        status: nextStatus,
         published_at: new Date().toISOString(),
         expires_at: listingExpiryIso(),
+      } : {
+        status: nextStatus,
+        published_at: null,
+        expires_at: null,
       })
       .eq("id", id)
       .eq("seller_id", user!.id);
     setBusyId(null);
     invalidate(id);
     if (error) toast.error(t(dbErrorKey(error)));
-    else toast.success(t("renewed"));
+    else toast.success(t(nextStatus === "pending" ? "pending" : "renewed"));
   };
   const remove = async (id: string) => {
     if (busyId) return;

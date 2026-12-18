@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listingExpiryIso } from "./listing-validity";
+import { listingExpiryIso, sellerPublicationStatus } from "./listing-validity";
 
 describe("365-day listing validity", () => {
   it("sets publication expiry exactly 365 days later", () => {
@@ -9,5 +9,39 @@ describe("365-day listing validity", () => {
   it("grants a renewed listing a fresh 365 days even across a leap year", () => {
     expect(listingExpiryIso(Date.parse("2028-01-01T12:30:00Z")))
       .toBe("2028-12-31T12:30:00.000Z");
+  });
+});
+
+describe("seller listing publication", () => {
+  const now = Date.parse("2026-12-18T02:00:00Z");
+
+  it("sends a new publication request for review", () => {
+    expect(sellerPublicationStatus("active", undefined, now)).toBe("pending");
+  });
+
+  it("keeps draft saves as drafts", () => {
+    expect(sellerPublicationStatus("draft", { status: "active" }, now)).toBe("draft");
+  });
+
+  it("allows a live listing to be renewed without changing its reviewed status", () => {
+    expect(sellerPublicationStatus("active", {
+      status: "active",
+      expires_at: "2026-12-19T02:00:00Z",
+    }, now)).toBe("active");
+  });
+
+  it("keeps a legacy live listing without an expiry date active", () => {
+    expect(sellerPublicationStatus("active", { status: "active", expires_at: null }, now)).toBe("active");
+  });
+
+  it("requires review when a sold listing is reactivated", () => {
+    expect(sellerPublicationStatus("active", { status: "sold" }, now)).toBe("pending");
+  });
+
+  it("requires review when an expired listing is renewed", () => {
+    expect(sellerPublicationStatus("active", {
+      status: "active",
+      expires_at: "2026-12-17T02:00:00Z",
+    }, now)).toBe("pending");
   });
 });

@@ -21,6 +21,7 @@ import { ListingCard } from "@/components/ListingCard";
 import { useStartChat } from "@/hooks/useStartChat";
 import { cn } from "@/lib/utils";
 import { getDiscount } from "@/lib/discount";
+import { sellerPublicationStatus } from "@/lib/listing-validity";
 import { useShare } from "@/hooks/useShare";
 import { shareData } from "@/lib/share";
 import { getListingSeo } from "@/lib/seo.functions";
@@ -169,22 +170,24 @@ function ListingDetail() {
     queryFn: () => fetchListing(id),
   });
 
-  /** Flip between active and sold. Guarded so a stale UI can never write the same status twice. */
+  /** Sold listings return to independent review before their owner can publish them again. */
   const setStatus = async (next: "active" | "sold") => {
-    if (!user || savingStatus || !l || l.status === next) return;
+    if (!user || savingStatus || !l) return;
+    const nextStatus = next === "active" ? sellerPublicationStatus(next, l) : next;
+    if (l.status === nextStatus) return;
     setSavingStatus(true);
     const { error } = await supabase
       .from("listings")
-      .update({ status: next })
+      .update({ status: nextStatus })
       .eq("id", id)
       .eq("seller_id", user.id)
-      .neq("status", next);
+      .neq("status", nextStatus);
     setSavingStatus(false);
     if (error) {
       toast.error(t(dbErrorKey(error)));
       return;
     }
-    toast.success(t(next === "sold" ? "markSold" : "markActive"));
+    toast.success(t(nextStatus === "sold" ? "markSold" : nextStatus === "pending" ? "pending" : "markActive"));
     await refetch();
     qc.invalidateQueries({ queryKey: ["my-listings", user.id] });
     qc.invalidateQueries({ queryKey: ["seller-listings", l.seller_id] });
