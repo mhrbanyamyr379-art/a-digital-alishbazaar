@@ -24,6 +24,7 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in or register — Alish الیش" },
+      { name: "robots", content: "noindex,follow" },
       { name: "description", content: "Sign in to your Alish marketplace account or create an account." },
       { property: "og:title", content: "Sign in or register — Alish الیش" },
       { property: "og:description", content: "Access your Alish marketplace account." },

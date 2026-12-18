@@ -52,3 +52,5 @@
 - [x] Implement Stages 2–4: secure FCM outbox dispatcher, managed two-minute schedule, Median token lifecycle and notification-tap navigation; preserve chat, authentication and in-app notifications.
 - [x] Verify dispatcher security, real Firebase invalid-token cleanup, rollback-only trigger/lease tests, 125 regression tests and Android-sized simulated Median registration/navigation/logout with no test rows left.
 - [ ] Physical Android APK verification — real FCM token, visible delivery and notification taps in foreground, background and terminated states require an installed Median app; no physical device is available here and the app has not been published.
+- [x] Add noindex,follow to /auth and allow crawling it without changing sign-in links or handlers.
+- [ ] Real listing HTTP 404 — held under owner's instruction not to apply potentially disruptive changes: anonymous SEO reads cannot distinguish a nonexistent listing from an existing private listing; requires an approved approach preserving owner access and failure handling.
