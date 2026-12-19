@@ -20,7 +20,7 @@ import { DiscoverySections, CategoryGrid } from "@/components/DiscoverySections"
 import { useFavoriteIds, useToggleFavorite } from "@/hooks/useFavorites";
 import { useRecentSearches } from "@/hooks/useRecentSearches";
 import { getBrowseSeo } from "@/lib/seo.functions";
-import { browseSeo, SITE_URL, jsonLd } from "@/lib/seo";
+import { browseSeo, SITE_URL, HOME_SHARE_IMAGE, jsonLd } from "@/lib/seo";
 import { useTheme } from "@/lib/theme";
 import { StorageImage } from "@/components/StorageImage";
 import { toLocalDigits } from "@/lib/format";
@@ -64,6 +64,11 @@ export const Route = createFileRoute("/")({
         { name: "robots", content: seo.indexable ? "index,follow" : "noindex,follow" },
         { property: "og:title", content: seo.title }, { property: "og:description", content: seo.description },
         { property: "og:type", content: "website" }, { property: "og:url", content: seo.url },
+        { property: "og:image", content: HOME_SHARE_IMAGE },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: "الیش؛ بازار آنلاین خرید و فروش در افغانستان" },
+        { name: "twitter:image", content: HOME_SHARE_IMAGE },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: seo.title }, { name: "twitter:description", content: seo.description },
       ],

@@ -54,3 +54,6 @@
 - [ ] Physical Android APK verification — real FCM token, visible delivery and notification taps in foreground, background and terminated states require an installed Median app; no physical device is available here and the app has not been published.
 - [x] Add noindex,follow to /auth and allow crawling it without changing sign-in links or handlers.
 - [ ] Real listing HTTP 404 — held under owner's instruction not to apply potentially disruptive changes: anonymous SEO reads cannot distinguish a nonexistent listing from an existing private listing; requires an approved approach preserving owner access and failure handling.
+
+- [x] Add separate 1200×630 Home share cover and active/public-only listing OG/Twitter images without modifying existing artwork or APIs.
+- [x] Verify cover dimensions, initial HTML, photo privacy, regression tests and Android-sized/desktop browsing; do not publish.

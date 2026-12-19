@@ -25,7 +25,7 @@ import { sellerPublicationStatus } from "@/lib/listing-validity";
 import { useShare } from "@/hooks/useShare";
 import { shareData } from "@/lib/share";
 import { getListingSeo } from "@/lib/seo.functions";
-import { SITE_URL, listingIndexable, browsePath, jsonLd } from "@/lib/seo";
+import { SITE_URL, listingIndexable, listingShareImage, browsePath, jsonLd } from "@/lib/seo";
 
 
 import {
@@ -65,6 +65,7 @@ export const Route = createFileRoute("/listing/$id")({
     const catName = cat ? cat.fa : null;
     const province = provinceById(loaderData.province);
     const live = listingIndexable(loaderData);
+    const shareImage = listingShareImage(loaderData);
     const title = `${loaderData.title}${province ? ` در ${province.fa}` : ""}${catName ? ` — ${catName}` : ""} | Alish الیش`;
     const priceText =
       loaderData.price != null ? `${loaderData.price} ${loaderData.currency ?? ""}`.trim() : null;
@@ -83,6 +84,11 @@ export const Route = createFileRoute("/listing/$id")({
         { property: "og:type", content: "product" },
         { property: "og:url", content: url },
         { name: "twitter:card", content: "summary_large_image" },
+        ...(shareImage ? [
+          { property: "og:image", content: shareImage },
+          { property: "og:image:alt", content: loaderData.title },
+          { name: "twitter:image", content: shareImage },
+        ] : []),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [

@@ -1,6 +1,21 @@
 import { CATEGORIES, categoryById } from '@/data/categories';
 import { provinceById } from '@/data/provinces';
+import { photoPathSchema, publicPhotoUrl } from './public-photo';
 export const SITE_URL = 'https://a-digital-alishbazaar.lovable.app';
+export const HOME_SHARE_IMAGE = SITE_URL + '/og-image.png';
+/** Only call with the anonymous public SEO projection, never owner/private data. */
+export function listingShareImage(l: {
+  status?: string | null; expires_at?: string | null;
+  listing_images?: { url: string; position: number }[] | null;
+} | null, now = Date.now()): string | null {
+  if (!listingIndexable(l, now)) return null;
+  const primary = [...(l?.listing_images ?? [])].sort((a, b) => a.position - b.position)[0];
+  if (!primary) return HOME_SHARE_IMAGE;
+  // Always use the existing visibility-checking handler, never a storage token
+  // or an arbitrary external image reference.
+  if (!photoPathSchema.safeParse(primary.url).success) return HOME_SHARE_IMAGE;
+  return SITE_URL + publicPhotoUrl('listings', primary.url);
+}
 export const SEO_PAGE_SIZE = 24;
 export interface BrowseParams { cat?: string; prov?: string; q?: string; sub?: string; city?: string; cond?: string; days?: number; rating?: number; min?: number; max?: number; sort?: string }
 const TOPICS: Record<string, string> = {

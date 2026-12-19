@@ -1,8 +1,27 @@
 import { describe, it, expect } from 'vitest';
 import { CATEGORIES } from '@/data/categories';
 import { PROVINCES } from '@/data/provinces';
-import { browseSeo, browsePath, listingIndexable, jsonLd, xmlEscape } from './seo';
+import { browseSeo, browsePath, listingIndexable, listingShareImage, HOME_SHARE_IMAGE, SITE_URL, jsonLd, xmlEscape } from './seo';
 describe('Alish organic search policy',()=>{
+  const now = Date.parse('2026-12-19T00:00:00Z');
+  const path = '709a737e-4943-4302-8aac-03a865af22df/listing/main.jpg';
+  it('shares the primary active public photo through the protected public handler',()=>{
+    const image = listingShareImage({status:'active', expires_at:'2027-01-01T00:00:00Z', listing_images:[{url:path.replace('main','second'),position:1},{url:path,position:0}]},now);
+    expect(image).toBe(SITE_URL+'/api/public/photo?bucket=listings&path='+encodeURIComponent(path));
+  });
+  it.each(['draft','pending','sold','expired','rejected','inactive'])('never emits a photo for %s listings',(status)=>{
+    expect(listingShareImage({status,listing_images:[{url:path,position:0}]},now)).toBeNull();
+  });
+  it('never emits photos for expired active listings',()=>{
+    expect(listingShareImage({status:'active',expires_at:'2026-12-18T00:00:00Z',listing_images:[{url:path,position:0}]},now)).toBeNull();
+  });
+  it('never emits photos for deleted, missing or private rows absent from anonymous reads',()=>{
+    expect(listingShareImage(null,now)).toBeNull();
+  });
+  it('uses the generic cover only for active public listings without a usable photo',()=>{
+    expect(listingShareImage({status:'active',listing_images:[]},now)).toBe(HOME_SHARE_IMAGE);
+    expect(listingShareImage({status:'active',listing_images:[{url:'https://example.com/private.jpg',position:0}]},now)).toBe(HOME_SHARE_IMAGE);
+  });
   it('keeps 15 existing category URLs and distinct Dari titles',()=>{
     expect(CATEGORIES).toHaveLength(15);
     const titles = CATEGORIES.map(c=>browseSeo({cat:c.id},1).title);
