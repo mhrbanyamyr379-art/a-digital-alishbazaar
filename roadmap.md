@@ -57,3 +57,6 @@
 
 - [x] Add separate 1200×630 Home share cover and active/public-only listing OG/Twitter images without modifying existing artwork or APIs.
 - [x] Verify cover dimensions, initial HTML, photo privacy, regression tests and Android-sized/desktop browsing; do not publish.
+
+- [x] Apply only the approved global light/dark color palette and accessible foregrounds; preserve all layout, artwork and behavior.
+- [x] Verify color contrast (all eight tested text pairs ≥4.5:1), identical Home/auth geometry and existing theme switching; 40 Android-sized/desktop route-theme checks and 148 regression tests pass. Physical Android APK not available; not published.

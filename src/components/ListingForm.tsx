@@ -866,7 +866,7 @@ export function ListingForm({
               type="button"
               disabled={saving}
               onClick={() => persist("active")}
-              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent py-3 font-display text-sm font-black text-accent-foreground disabled:opacity-60"
+              className="listing-publish-action flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent py-3 font-display text-sm font-black text-accent-foreground disabled:opacity-60"
             >
               {saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
               {mode === "edit" ? t("save") : t("publishNow")}
