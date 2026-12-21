@@ -189,7 +189,7 @@
             },
             "publish": {
               "default": false,
-              "description": "Submit for review instead of saving as a draft.",
+              "description": "Publish immediately instead of saving as a draft.",
               "type": "boolean"
             }
           },
