@@ -176,7 +176,7 @@ function ListingDetail() {
     queryFn: () => fetchListing(id),
   });
 
-  /** Sold listings return to independent review before their owner can publish them again. */
+  /** Owners can reactivate sold listings immediately; database guards enforce eligibility. */
   const setStatus = async (next: "active" | "sold") => {
     if (!user || savingStatus || !l) return;
     const nextStatus = next === "active" ? sellerPublicationStatus(next, l) : next;
@@ -193,7 +193,7 @@ function ListingDetail() {
       toast.error(t(dbErrorKey(error)));
       return;
     }
-    toast.success(t(nextStatus === "sold" ? "markSold" : nextStatus === "pending" ? "pending" : "markActive"));
+    toast.success(t(nextStatus === "sold" ? "markSold" : "markActive"));
     await refetch();
     qc.invalidateQueries({ queryKey: ["my-listings", user.id] });
     qc.invalidateQueries({ queryKey: ["seller-listings", l.seller_id] });

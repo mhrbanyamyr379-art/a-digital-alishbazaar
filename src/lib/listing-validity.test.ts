@@ -15,8 +15,16 @@ describe("365-day listing validity", () => {
 describe("seller listing publication", () => {
   const now = Date.parse("2026-12-18T02:00:00Z");
 
-  it("sends a new publication request for review", () => {
-    expect(sellerPublicationStatus("active", undefined, now)).toBe("pending");
+  it("publishes a new listing immediately", () => {
+    expect(sellerPublicationStatus("active", undefined, now)).toBe("active");
+  });
+
+  it("publishes a saved draft immediately", () => {
+    expect(sellerPublicationStatus("active", { status: "draft" }, now)).toBe("active");
+  });
+
+  it("publishes a waiting listing immediately", () => {
+    expect(sellerPublicationStatus("active", { status: "pending" }, now)).toBe("active");
   });
 
   it("keeps draft saves as drafts", () => {
@@ -34,14 +42,14 @@ describe("seller listing publication", () => {
     expect(sellerPublicationStatus("active", { status: "active", expires_at: null }, now)).toBe("active");
   });
 
-  it("requires review when a sold listing is reactivated", () => {
-    expect(sellerPublicationStatus("active", { status: "sold" }, now)).toBe("pending");
+  it("reactivates a sold listing immediately", () => {
+    expect(sellerPublicationStatus("active", { status: "sold" }, now)).toBe("active");
   });
 
-  it("requires review when an expired listing is renewed", () => {
+  it("renews an expired listing immediately", () => {
     expect(sellerPublicationStatus("active", {
       status: "active",
       expires_at: "2026-12-17T02:00:00Z",
-    }, now)).toBe("pending");
+    }, now)).toBe("active");
   });
 });

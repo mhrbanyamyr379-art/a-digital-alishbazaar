@@ -60,3 +60,6 @@
 
 - [x] Apply only the approved global light/dark color palette and accessible foregrounds; preserve all layout, artwork and behavior.
 - [x] Verify color contrast (all eight tested text pairs ≥4.5:1), identical Home/auth geometry and existing theme switching; 40 Android-sized/desktop route-theme checks and 148 regression tests pass. Physical Android APK not available; not published.
+
+- [x] Restore immediate seller publication across all entry points; preserve bans, ownership and moderation restrictions.
+- [x] Verify publication and 365-day activation, and activate existing pending ads for all non-banned users (owner confirmed).

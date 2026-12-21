@@ -246,10 +246,7 @@ export function ListingForm({
         if (error) throw error;
         listingId = data.id;
       } else {
-        const patch = storedStatus === "pending" && initial?.status !== "pending"
-          ? { ...base, published_at: null, expires_at: null }
-          : base;
-        const { error } = await supabase.from("listings").update(patch).eq("id", listingId!);
+        const { error } = await supabase.from("listings").update(base).eq("id", listingId!);
         if (error) throw error;
       }
 
@@ -275,7 +272,7 @@ export function ListingForm({
         if (imgErr) throw imgErr;
       }
 
-      toast.success(status === "draft" ? t("draftSaved") : storedStatus === "pending" ? t("pending") : mode === "edit" ? t("listingUpdated") : t("listingPublished"));
+      toast.success(status === "draft" ? t("draftSaved") : mode === "edit" ? t("listingUpdated") : t("listingPublished"));
       navigate({ to: "/listing/$id", params: { id: listingId! }, replace: true });
     } catch (err) {
       toast.error(t(dbErrorKey(err)));

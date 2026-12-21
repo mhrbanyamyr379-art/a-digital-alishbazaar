@@ -18,7 +18,7 @@ export default defineTool({
     city: z.string().trim().optional(),
     condition: z.enum(["new", "used"]).optional(),
     negotiable: z.boolean().default(false),
-    publish: z.boolean().default(false).describe("Submit for review instead of saving as a draft."),
+    publish: z.boolean().default(false).describe("Publish immediately instead of saving as a draft."),
   },
   annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   handler: async (input, ctx) => {

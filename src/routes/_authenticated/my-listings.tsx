@@ -129,7 +129,7 @@ function MyListingsPage() {
     setBusyId(null);
     invalidate(id);
     if (error) toast.error(t(dbErrorKey(error)));
-    else toast.success(t(nextStatus === "sold" ? "markSold" : nextStatus === "pending" ? "pending" : "markActive"));
+    else toast.success(t(nextStatus === "sold" ? "markSold" : "markActive"));
   };
   const renew = async (id: string) => {
     const current = rows.find((l) => l.id === id);
@@ -138,21 +138,17 @@ function MyListingsPage() {
     setBusyId(id);
     const { error } = await supabase
       .from("listings")
-      .update(nextStatus === "active" ? {
+      .update({
         status: nextStatus,
         published_at: new Date().toISOString(),
         expires_at: listingExpiryIso(),
-      } : {
-        status: nextStatus,
-        published_at: null,
-        expires_at: null,
       })
       .eq("id", id)
       .eq("seller_id", user!.id);
     setBusyId(null);
     invalidate(id);
     if (error) toast.error(t(dbErrorKey(error)));
-    else toast.success(t(nextStatus === "pending" ? "pending" : "renewed"));
+    else toast.success(t("renewed"));
   };
   const remove = async (id: string) => {
     if (busyId) return;
