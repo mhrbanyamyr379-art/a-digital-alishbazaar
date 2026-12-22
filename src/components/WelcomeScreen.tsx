@@ -45,14 +45,13 @@ export function WelcomeScreen() {
           onPointerDownOutside={(event) => event.preventDefault()}
         >
           <Dialog.Title className="sr-only">{copy.title}</Dialog.Title>
-          <img src={welcomeImage.url} alt="" aria-hidden="true" width={768} height={1365} className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl" />
           <img
             src={welcomeImage.url}
             alt={copy.title}
-            width={768}
-            height={1365}
+            width={941}
+            height={1672}
             fetchPriority="high"
-            className="absolute inset-0 h-full w-full object-contain"
+            className="absolute inset-0 h-full w-full object-cover object-center"
           />
           <Button
             variant="secondary"
