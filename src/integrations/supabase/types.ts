@@ -483,6 +483,8 @@ export type Database = {
       messages: {
         Row: {
           attachment_listing_id: string | null
+          audio_duration: number | null
+          audio_path: string | null
           body: string | null
           conversation_id: string
           created_at: string
@@ -500,6 +502,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           attachment_listing_id?: string | null
+          audio_duration?: number | null
+          audio_path?: string | null
           body?: string | null
           conversation_id: string
           created_at?: string
@@ -516,6 +520,8 @@ export type Database = {
         }
         Update: {
           attachment_listing_id?: string | null
+          audio_duration?: number | null
+          audio_path?: string | null
           body?: string | null
           conversation_id?: string
           created_at?: string

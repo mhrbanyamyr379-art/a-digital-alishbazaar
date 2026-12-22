@@ -28,7 +28,7 @@ interface DeleteMessageInput {
 export async function deleteMessageAndPhotos({ supabase, admin, userId, messageId }: DeleteMessageInput) {
   const { data: message, error } = await supabase
     .from("messages")
-    .select("id,sender_id,conversation_id,image_paths,deleted_at")
+    .select("id,sender_id,conversation_id,image_paths,audio_path,deleted_at")
     .eq("id", messageId)
     .maybeSingle();
   if (error) throw new Error("Message deletion failed");
@@ -39,6 +39,12 @@ export async function deleteMessageAndPhotos({ supabase, admin, userId, messageI
   if (paths.length > 0) {
     const { error: storageError } = await supabase.storage.from("chat-images").remove(paths);
     if (storageError) throw new Error("Message photo deletion failed");
+  }
+
+  const audioPaths = ownedChatPhotoPaths(message.audio_path ? [message.audio_path] : [], message.conversation_id, userId);
+  if (audioPaths.length > 0) {
+    const { error: audioError } = await supabase.storage.from("chat-audio").remove(audioPaths);
+    if (audioError) throw new Error("Message audio deletion failed");
   }
 
   const { error: deletionError } = await admin.rpc("delete_message_for_everyone", { _message_id: messageId });

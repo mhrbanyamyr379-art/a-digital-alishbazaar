@@ -1,3 +1,6 @@
+import { VoiceRecorder } from "@/components/VoiceRecorder";
+import { VoiceMessage } from "@/components/VoiceMessage";
+import { sendChatVoice, voiceText, type VoiceDraft } from "@/lib/chat-voice";
 import { Linkify } from "@/components/Linkify";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -57,6 +60,8 @@ interface Msg {
   body: string | null;
   type: string;
   image_paths: string[] | null;
+  audio_path: string | null;
+  audio_duration: number | null;
   attachment_listing_id: string | null;
   deleted_for: string[] | null;
   read_at: string | null;
@@ -122,6 +127,7 @@ function ChatThread() {
   const deleteMessage = useServerFn(deleteChatMessageForEveryone);
   const online = useOnline();
 
+  const [voiceActive, setVoiceActive] = useState(false);
   const [text, setText] = useState("");
   const [pending, setPending] = useState<Pending[]>([]);
   const [replyTo, setReplyTo] = useState<Msg | null>(null);
@@ -222,7 +228,7 @@ function ChatThread() {
       const { data, error } = await supabase
         .from("messages")
         .select(
-          "id,sender_id,body,type,image_paths,attachment_listing_id,deleted_for,read_at,created_at,reply_to_id,edited_at,deleted_at",
+          "id,sender_id,body,type,image_paths,audio_path,audio_duration,attachment_listing_id,deleted_for,read_at,created_at,reply_to_id,edited_at,deleted_at",
         )
         .eq("conversation_id", id)
         .order("created_at", { ascending: true })
@@ -327,6 +333,14 @@ function ChatThread() {
   // Only our own blocking choice is visible; the database enforces delivery.
   const canSend = !archived && !blockedByMe && online;
 
+  const deliverVoice = async (draft: VoiceDraft) => {
+    if (!user || !canSend || editing) throw new Error('Cannot send');
+    await sendChatVoice(id, user.id, draft, replyTo?.id ?? null);
+    setReplyTo(null);
+    qc.invalidateQueries({ queryKey: ['messages', id] });
+    qc.invalidateQueries({ queryKey: ['conversations', user.id] });
+  };
+
   const deliver = useCallback(
     async (p: Pending) => {
       if (!user) return;
@@ -382,7 +396,7 @@ function ChatThread() {
       return;
     }
 
-    if (!body || !canSend) return;
+    if (!body || !canSend || voiceActive) return;
     const p: Pending = {
       tempId: crypto.randomUUID(),
       body,
@@ -535,7 +549,7 @@ function ChatThread() {
     if (!q) return null;
     return (
       <div className="mb-1 truncate rounded-lg border-s-2 border-accent/60 bg-muted/60 px-2 py-1 text-[11px] opacity-80">
-        {q.deleted_at ? t("messageRemoved") : (q.body ?? t("imageMessage"))}
+        {q.deleted_at ? t("messageRemoved") : (q.type === "audio" ? voiceText[lang].voice : (q.body ?? t("imageMessage")))}
       </div>
     );
   };
@@ -745,6 +759,8 @@ function ChatThread() {
                         <Trash2 className="size-3.5 shrink-0" />
                         <span>{t("messageRemoved")}</span>
                       </div>
+                    ) : m.type === "audio" && m.audio_path ? (
+                      <div>{quoted(m.reply_to_id)}<VoiceMessage key={m.audio_path} path={m.audio_path} duration={m.audio_duration ?? 0} /></div>
                     ) : m.type === "image" && m.image_paths && m.image_paths.length > 0 ? (
                       <div
                         className={cn(
@@ -950,7 +966,7 @@ function ChatThread() {
               {editing ? <Pencil className="size-3.5 text-accent" /> : <CornerUpLeft className="size-3.5 text-accent" />}
               <span className="min-w-0 flex-1 truncate text-muted-foreground">
                 <span className="font-bold text-foreground">{editing ? t("edit") : t("replyingTo")}: </span>
-                {(editing ?? replyTo)?.body ?? t("imageMessage")}
+                {replyTo?.type === "audio" && !editing ? voiceText[lang].voice : ((editing ?? replyTo)?.body ?? t("imageMessage"))}
               </span>
               <button
                 onClick={() => {
@@ -965,9 +981,14 @@ function ChatThread() {
               </button>
             </div>
           )}
+          <div className="flex items-end gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-4">
+          <div className={voiceActive ? "min-w-0 flex-1" : "shrink-0"}>
+            <VoiceRecorder key={id} disabled={!canSend || !!editing || uploading} onSend={deliverVoice} onActiveChange={setVoiceActive} />
+          </div>
           <form
+            hidden={voiceActive}
             onSubmit={send}
-            className="flex w-full items-end gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-4"
+            className={cn(voiceActive ? "hidden" : "flex", "min-w-0 flex-1 items-end gap-2")}
           >
             <input
               ref={fileRef}
@@ -1001,7 +1022,7 @@ function ChatThread() {
               }}
               placeholder={t("typeMessage")}
               rows={1}
-              className="min-h-11 max-h-32 flex-1 resize-none rounded-2xl border border-border bg-background px-4 py-2.5 text-sm leading-6 outline-none transition-shadow placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/30"
+              className="min-h-11 max-h-32 min-w-0 flex-1 resize-none rounded-2xl border border-border bg-background px-4 py-2.5 text-sm leading-6 outline-none transition-shadow placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/30"
             />
             <button
               type="submit"
@@ -1012,6 +1033,7 @@ function ChatThread() {
               <Send className="size-5 rtl:-scale-x-100" />
             </button>
           </form>
+          </div>
           </div>
         </div>
       )}

@@ -84,6 +84,21 @@ describe("delete a chat message for everyone", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
+  it("removes voice files before marking a voice message deleted", async () => {
+    const audioPath = `${conversationId}/${userId}/voice.webm`;
+    maybeSingle.mockResolvedValue({ data: { id: messageId, sender_id: userId, conversation_id: conversationId, image_paths: [], audio_path: audioPath, deleted_at: null }, error: null });
+    await expect(deleteMessageAndPhotos(input())).resolves.toEqual({ ok: true });
+    expect(remove).toHaveBeenCalledWith([audioPath]);
+    expect(remove.mock.invocationCallOrder[0]).toBeLessThan(rpc.mock.invocationCallOrder[0] ?? 0);
+  });
+
+  it("does not mark audio deleted when storage removal fails", async () => {
+    maybeSingle.mockResolvedValue({ data: { id: messageId, sender_id: userId, conversation_id: conversationId, image_paths: [], audio_path: ownPath, deleted_at: null }, error: null });
+    remove.mockResolvedValue({ error: { message: 'failed' } });
+    await expect(deleteMessageAndPhotos(input())).rejects.toThrow('Message audio deletion failed');
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it("allows text messages without calling file storage", async () => {
     maybeSingle.mockResolvedValue({
       data: { id: messageId, sender_id: userId, conversation_id: conversationId, image_paths: [], deleted_at: null },

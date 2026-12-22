@@ -70,3 +70,7 @@
 - [x] Extend Android push to owner listing-status and expiry notifications, preserving chat and in-app behavior; private queue/owner trigger and rollback-only lease checks passed.
 - [x] Add native permission status/retry and listing-tap navigation; three-language Android browser simulations, desktop isolation, unauthorized callback 401 and 176 tests passed; independent review found no critical/high issues.
 - [ ] Verify real Android closed-app delivery — requires owner’s installed Median APK and physical device; do not publish automatically.
+
+- [x] Add private five-minute chat voice recording, preview/cancel, stable retry, playback, deletion and notification previews; preserve text/image chat.
+- [x] Verify three-language 360/414px and desktop recording/cancel/retry/playback, five-minute auto-stop without auto-send, permission failures, and existing text/photo sends using intercepted app requests; 185 unit tests pass, rollback-only invalid-duration/path/missing-file checks pass, and independent review found no critical/high issues.
+- [ ] Verify real voice delivery and microphone permission on owner’s installed Android APK — requires physical phone and two app accounts; do not publish automatically.

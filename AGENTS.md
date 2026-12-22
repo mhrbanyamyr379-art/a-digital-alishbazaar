@@ -44,3 +44,5 @@
 - Native Android push uses Median `firebaseMessaging` and authenticated token RPCs; keep chat and owner-validated listing delivery in separate durable queues under the managed cron, so listing failures never change chat, auth or existing in-app notifications.
 
 - Keep immediate publication and exact 365-day activation dates enforced in listing insert/update guards, including legacy pending requests; preserve ownership, banned-account and rejected/suspended-listing boundaries so older clients cannot bypass or diverge from publication policy.
+
+- Keep chat voice uploads in the private chat-audio bucket with sender-folder validation and live participant reads; use stable message IDs for retries and fetch blobs only on playback so private audio never needs public or reusable links.
