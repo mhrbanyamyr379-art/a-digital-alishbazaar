@@ -19,7 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { dbErrorKey } from "@/lib/db-errors";
-import { listingExpiryIso, sellerPublicationStatus } from "@/lib/listing-validity";
+import { listingExpiryIso, listingNeedsRenewal, sellerPublicationStatus } from "@/lib/listing-validity";
 import { normalizePhone } from "@/lib/phone";
 
 import { CATEGORIES, CONDITIONS, categoryById } from "@/data/categories";
@@ -246,7 +246,10 @@ export function ListingForm({
         if (error) throw error;
         listingId = data.id;
       } else {
-        const { error } = await supabase.from("listings").update(base).eq("id", listingId!);
+        const patch = storedStatus === "active" && listingNeedsRenewal(initial, Date.parse(nowIso))
+          ? { ...base, published_at: nowIso, expires_at: expiresIso }
+          : base;
+        const { error } = await supabase.from("listings").update(patch).eq("id", listingId!);
         if (error) throw error;
       }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listingExpiryIso, sellerPublicationStatus } from "./listing-validity";
+import { listingExpiryIso, listingNeedsRenewal, sellerPublicationStatus } from "./listing-validity";
 
 describe("365-day listing validity", () => {
   it("sets publication expiry exactly 365 days later", () => {
@@ -51,5 +51,18 @@ describe("seller listing publication", () => {
       status: "active",
       expires_at: "2026-12-17T02:00:00Z",
     }, now)).toBe("active");
+  });
+});
+
+describe("edit renewal eligibility", () => {
+  const now = Date.parse("2026-12-21T00:00:00Z");
+  it("renews an elapsed active listing when published from edit", () => {
+    expect(listingNeedsRenewal({status: "active", expires_at: "2026-12-20T00:00:00Z"}, now)).toBe(true);
+  });
+  it("preserves the lifetime of a still-live listing", () => {
+    expect(listingNeedsRenewal({status: "active", expires_at: "2027-12-21T00:00:00Z"}, now)).toBe(false);
+  });
+  it("does not treat a draft as an elapsed active listing", () => {
+    expect(listingNeedsRenewal({status: "draft", expires_at: "2026-12-20T00:00:00Z"}, now)).toBe(false);
   });
 });
