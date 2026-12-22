@@ -63,3 +63,6 @@
 
 - [x] Restore immediate seller publication across all entry points; preserve bans, ownership and moderation restrictions.
 - [x] Verify publication and 365-day activation, and activate existing pending ads for all non-banned users (owner confirmed).
+
+- [x] Improve only Home listing word search and suggestions for Persian/Arabic kaf/yeh, spaces/half-spaces and reordered words; preserve distinct Pashto letters, original text and existing filters/access.
+- [x] Verify live guest searches and suggestions at Android/desktop sizes and run 163 regression tests; physical Android APK unavailable; do not publish.

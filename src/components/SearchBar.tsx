@@ -7,6 +7,7 @@ import { useRecentSearches } from "@/hooks/useRecentSearches";
 import { usePopularSearches } from "@/hooks/useDiscovery";
 import { categoryById } from "@/data/categories";
 import { cn } from "@/lib/utils";
+import { listingSearchClauses } from "@/lib/listing-search";
 
 interface Props {
   value: string;
@@ -25,17 +26,18 @@ export function SearchBar({ value, onChange, onSubmit }: Props) {
   const trimmed = value.trim();
 
   const { data: suggestions } = useQuery({
-    queryKey: ["search-suggestions", trimmed],
+    queryKey: ["search-suggestions", trimmed, "word-search-v1"],
     enabled: trimmed.length >= 2 && focused,
     queryFn: async (): Promise<string[]> => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("listings")
         .select("title")
         .eq("status", "active")
-        .ilike("title", `%${trimmed}%`)
         .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
         .order("view_count", { ascending: false })
         .limit(6);
+      for (const clause of listingSearchClauses(trimmed, true)) query = query.or(clause);
+      const { data, error } = await query;
       if (error) throw error;
       return Array.from(new Set((data ?? []).map((r) => r.title))).slice(0, 6);
     },

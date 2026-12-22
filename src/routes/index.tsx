@@ -25,6 +25,7 @@ import { useTheme } from "@/lib/theme";
 import { StorageImage } from "@/components/StorageImage";
 import { toLocalDigits } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { listingSearchClauses } from "@/lib/listing-search";
 import logoAsset from "@/assets/logo.png.asset.json";
 import headerBgAsset from "@/assets/home-header-bg.png.asset.json";
 import {
@@ -102,12 +103,7 @@ async function fetchListings(params: SearchParams, page: number): Promise<{
     .eq("status", "active")
     .or(`expires_at.is.null,expires_at.gt.${nowIso}`);
 
-  if (params.q) {
-    const term = params.q.replace(/[%,]/g, " ").trim();
-    if (term) {
-      query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`);
-    }
-  }
+  for (const clause of listingSearchClauses(params.q)) query = query.or(clause);
   if (params.cat) query = query.eq("category", params.cat);
   if (params.sub) query = query.eq("subcategory", params.sub);
   if (params.prov) query = query.eq("province", params.prov);
@@ -200,7 +196,7 @@ function Home() {
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ["listings", search],
+    queryKey: ["listings", search, "word-search-v1"],
     queryFn: ({ pageParam }) => fetchListings(search, pageParam),
     initialData: seoData.page ? { pages: [seoData.page], pageParams: [0] } : undefined,
     initialPageParam: 0,
