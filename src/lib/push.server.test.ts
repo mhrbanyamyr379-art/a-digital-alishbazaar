@@ -46,6 +46,8 @@ describe("Firebase response handling", () => {
   it("does not retry permanent credential or payload failures", () => {
     expect(classifyFcmFailure(401, "unauthorized")).toBe("permanent");
     expect(classifyFcmFailure(400, "invalid notification payload")).toBe("permanent");
+    expect(classifyFcmFailure(400, '{"error":{"status":"INVALID_ARGUMENT","message":"Invalid TTL"}}')).toBe("permanent");
+    expect(classifyFcmFailure(404, "Firebase project not found")).toBe("permanent");
   });
 
   it("reads a successful FCM message name", () => {

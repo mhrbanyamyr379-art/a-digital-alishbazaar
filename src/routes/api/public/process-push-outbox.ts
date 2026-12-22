@@ -11,13 +11,14 @@ export const Route = createFileRoute("/api/public/process-push-outbox")({
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { dispatchPushOutbox } = await import("@/lib/push.server");
-          const result = await dispatchPushOutbox(
-            supabaseAdmin,
-            `cron:${crypto.randomUUID()}`,
-            3,
-          );
+          const { dispatchListingPush } = await import("@/lib/listing-push.server");
+          const worker = `cron:${crypto.randomUUID()}`;
+          const [result, listings] = await Promise.all([
+            dispatchPushOutbox(supabaseAdmin, worker, 3),
+            dispatchListingPush(supabaseAdmin, worker, 3),
+          ]);
           return Response.json(
-            { ok: true, ...result },
+            { ok: true, ...result, listings },
             { headers: { "Cache-Control": "no-store" } },
           );
         } catch (error) {

@@ -86,7 +86,7 @@ function markPrompted() {
 
 export type PushRegistrationStatus = "registered" | "unavailable" | "denied" | "error";
 
-async function performMedianPushRegistration(host: unknown): Promise<PushRegistrationStatus> {
+async function performMedianPushRegistration(host: unknown, requestAgain: boolean): Promise<PushRegistrationStatus> {
   const median = getMedianPushBridge(host);
   if (!median) return "unavailable";
   try {
@@ -99,10 +99,16 @@ async function performMedianPushRegistration(host: unknown): Promise<PushRegistr
         callback,
       }),
     ).catch(() => {});
+    void callbackResult((callback) => fcm.createChannel({
+      channelId: "listing_updates",
+      channelName: "آگهی‌های الیش",
+      importance: "high",
+      callback,
+    })).catch(() => {});
 
     let permission = await callbackResult((callback) => fcm.checkPermission({ callback }));
     if (!permissionGranted(permission)) {
-      if (alreadyPrompted()) return "denied";
+      if (alreadyPrompted() && !requestAgain) return "denied";
       markPrompted();
       permission = await callbackResult((callback) => fcm.requestPermission({ callback }));
     }
@@ -126,10 +132,10 @@ async function performMedianPushRegistration(host: unknown): Promise<PushRegistr
 let registrationInFlight: Promise<PushRegistrationStatus> | null = null;
 let unlinkInFlight = false;
 
-export function registerMedianPushToken(host: unknown = window): Promise<PushRegistrationStatus> {
+export function registerMedianPushToken(host: unknown = window, requestAgain = false): Promise<PushRegistrationStatus> {
   if (unlinkInFlight) return Promise.resolve("unavailable");
   if (registrationInFlight) return registrationInFlight;
-  const operation = performMedianPushRegistration(host);
+  const operation = performMedianPushRegistration(host, requestAgain);
   registrationInFlight = operation;
   void operation.finally(() => {
     if (registrationInFlight === operation) registrationInFlight = null;
@@ -161,11 +167,12 @@ export function finishMedianPushSignOut() {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const CHAT_PATH = /^\/chat\/([0-9a-f-]{36})$/i;
+const LISTING_PATH = /^\/listing\/([0-9a-f-]{36})$/i;
 
-export interface MedianNotificationOpen {
+export type MedianNotificationOpen = {
   conversationId: string;
   eventId: string;
-}
+} | { listingId: string; eventId: string };
 
 export function parseMedianNotificationOpen(payload: unknown): MedianNotificationOpen | null {
   if (!record(payload)) return null;
@@ -183,26 +190,47 @@ export function parseMedianNotificationOpen(payload: unknown): MedianNotificatio
   const sources = [nested, payload];
   let conversationId = "";
   let messageId = "";
+  let listingId = "";
+  let notificationId = "";
   for (const source of sources) {
     const direct = source["conversation_id"];
     if (typeof direct === "string" && UUID.test(direct)) conversationId = direct;
     const id = source["message_id"];
     if (typeof id === "string" && UUID.test(id)) messageId = id;
+    const listing = source["listing_id"];
+    // Chat payloads may also carry a listing reference; chat always takes priority.
+    if (typeof listing === "string" && UUID.test(listing)) listingId = listing;
+    const notification = source["notification_id"];
+    if (typeof notification === "string" && UUID.test(notification)) notificationId = notification;
     const path = source["path"];
     if (typeof path === "string") {
       const match = CHAT_PATH.exec(path);
       if (match?.[1] && UUID.test(match[1])) conversationId = match[1];
+      const listingMatch = LISTING_PATH.exec(path);
+      if (listingMatch?.[1] && UUID.test(listingMatch[1])) listingId = listingMatch[1];
     }
     const target = source["targetUrl"];
     if (typeof target === "string") {
       try {
         const match = CHAT_PATH.exec(new URL(target).pathname);
         if (match?.[1] && UUID.test(match[1])) conversationId = match[1];
+        const listingMatch = LISTING_PATH.exec(new URL(target).pathname);
+        if (listingMatch?.[1] && UUID.test(listingMatch[1])) listingId = listingMatch[1];
       } catch {
         // Ignore malformed native payloads; never navigate to their URLs.
       }
     }
   }
-  if (!conversationId) return null;
-  return { conversationId, eventId: messageId || conversationId };
+  if (conversationId) return { conversationId, eventId: messageId || conversationId };
+  if (listingId) return { listingId, eventId: notificationId || listingId };
+  return null;
+}
+
+export async function checkMedianPushPermission(host: unknown = window): Promise<PushRegistrationStatus> {
+  const median = getMedianPushBridge(host);
+  if (!median) return "unavailable";
+  try {
+    const permission = await callbackResult((callback) => median.firebaseMessaging.checkPermission({ callback }));
+    return permissionGranted(permission) ? "registered" : "denied";
+  } catch { return "error"; }
 }

@@ -250,6 +250,74 @@ export type Database = {
           },
         ]
       }
+      listing_push_outbox: {
+        Row: {
+          attempts: number
+          created_at: string
+          delivered_tokens: string[]
+          id: string
+          last_error: string | null
+          listing_id: string
+          locked_by: string | null
+          locked_until: string | null
+          notification_id: string
+          recipient_id: string
+          sent_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          delivered_tokens?: string[]
+          id?: string
+          last_error?: string | null
+          listing_id: string
+          locked_by?: string | null
+          locked_until?: string | null
+          notification_id: string
+          recipient_id: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          delivered_tokens?: string[]
+          id?: string
+          last_error?: string | null
+          listing_id?: string
+          locked_by?: string | null
+          locked_until?: string | null
+          notification_id?: string
+          recipient_id?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_push_outbox_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_push_outbox_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: true
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_push_outbox_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_shares: {
         Row: {
           created_at: string
@@ -973,6 +1041,29 @@ export type Database = {
         Returns: undefined
       }
       am_i_blocked_by: { Args: { _other_id: string }; Returns: boolean }
+      claim_listing_push: {
+        Args: { _limit?: number; _worker: string }
+        Returns: {
+          attempts: number
+          created_at: string
+          delivered_tokens: string[]
+          id: string
+          last_error: string | null
+          listing_id: string
+          locked_by: string | null
+          locked_until: string | null
+          notification_id: string
+          recipient_id: string
+          sent_at: string | null
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "listing_push_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_push_outbox: {
         Args: { _limit?: number; _worker: string }
         Returns: {
@@ -1054,6 +1145,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      record_listing_push_delivery: {
+        Args: { _id: string; _token: string; _worker: string }
+        Returns: undefined
+      }
       record_push_delivery: {
         Args: {
           _fcm_message_id: string
@@ -1071,6 +1166,16 @@ export type Database = {
       require_moderator: { Args: Record<PropertyKey, never>; Returns: string }
       set_conversation_archived: {
         Args: { _archived: boolean; _conv_id: string }
+        Returns: undefined
+      }
+      settle_listing_push: {
+        Args: {
+          _error?: string
+          _id: string
+          _outcome: string
+          _retry_after?: number
+          _worker: string
+        }
         Returns: undefined
       }
       settle_push_outbox: {

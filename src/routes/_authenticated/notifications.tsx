@@ -13,6 +13,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { BrandTopBar } from "@/components/TopBar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
+import { PhonePushSettings } from "@/components/PhonePushSettings";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
   component: NotificationsPage,
@@ -237,6 +238,7 @@ function NotificationsPage() {
         )}
       </div>
 
+      <PhonePushSettings />
       <div role="group" aria-label={t("notifications")} className="mx-auto grid w-full max-w-3xl grid-cols-3 gap-2 px-4 pb-4 pt-5 sm:flex sm:px-6">
         {tabs.map((tb) => (
           <Button

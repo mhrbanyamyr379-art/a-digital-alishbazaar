@@ -41,9 +41,8 @@ export function buildChatPushPayload(input: ChatPushPayloadInput) {
 
 export function classifyFcmFailure(status: number, body: string): FcmFailureKind {
   if (
-    status === 404 ||
-    ((status === 400 || status === 404) &&
-      (/UNREGISTERED|INVALID_ARGUMENT/i.test(body) || /not a valid FCM registration token/i.test(body)))
+    (status === 400 || status === 404) &&
+      (/UNREGISTERED/i.test(body) || /not a valid FCM registration token/i.test(body))
   ) {
     return "invalid-token";
   }

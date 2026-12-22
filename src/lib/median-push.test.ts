@@ -61,6 +61,24 @@ describe("Median FCM bridge", () => {
     expect(rpc).toHaveBeenCalledWith("register_push_token", { _token: token, _platform: "android" });
   });
 
+  it("creates separate Android channels for chat and listing updates", async () => {
+    const createChannel = vi.fn(({ callback }: { callback: (value: unknown) => void }) => callback({ success: true }));
+    await registerMedianPushToken(fakeBridge({ createChannel }).host);
+    expect(createChannel).toHaveBeenCalledWith(expect.objectContaining({ channelId: "chat_messages" }));
+    expect(createChannel).toHaveBeenCalledWith(expect.objectContaining({ channelId: "listing_updates" }));
+  });
+
+  it("does not repeatedly prompt after denial but permits an explicit retry", async () => {
+    localStorage.setItem("alish:android-push-prompted", "1");
+    const requestPermission = vi.fn(({ callback }: { callback: (value: unknown) => void }) => callback({ granted: true }));
+    const { host } = fakeBridge({ checkPermission: ({ callback }: { callback: (value: unknown) => void }) => callback({ granted: false }), requestPermission });
+    await expect(registerMedianPushToken(host)).resolves.toBe("denied");
+    expect(requestPermission).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
+    await expect(registerMedianPushToken(host, true)).resolves.toBe("registered");
+    expect(requestPermission).toHaveBeenCalledTimes(1);
+  });
+
   it("unlinks the stored token before invalidating the native token on logout", async () => {
     const { host, calls } = fakeBridge();
     await unregisterMedianPushToken(host);
@@ -92,6 +110,12 @@ describe("Median FCM bridge", () => {
 });
 
 describe("Median notification open payload", () => {
+  it("opens listing updates with notification-specific duplicate protection", () => {
+    expect(parseMedianNotificationOpen({ data: { listing_id: conversationId, notification_id: messageId, path: `/listing/${conversationId}` } })).toEqual({ listingId: conversationId, eventId: messageId });
+  });
+  it("preserves chat priority when a message also references a listing", () => {
+    expect(parseMedianNotificationOpen({ data: { listing_id: messageId, conversation_id: conversationId } })).toEqual({ conversationId, eventId: conversationId });
+  });
   it("reads the documented nested data payload", () => {
     expect(
       parseMedianNotificationOpen({ data: { conversation_id: conversationId, message_id: messageId } }),

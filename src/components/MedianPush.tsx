@@ -29,10 +29,14 @@ export function MedianPush() {
       if (recentRef.current.has(event.eventId)) return;
       recentRef.current.set(event.eventId, now);
 
-      const path = `/chat/${event.conversationId}`;
+      const path = "listingId" in event ? `/listing/${event.listingId}` : `/chat/${event.conversationId}`;
       if (router.state.location.pathname === path) return;
       // The existing protected route preserves this destination through sign-in.
-      void router.navigate({ to: "/chat/$id", params: { id: event.conversationId } });
+      if ("listingId" in event) {
+        void router.navigate({ to: "/listing/$id", params: { id: event.listingId } });
+      } else {
+        void router.navigate({ to: "/chat/$id", params: { id: event.conversationId } });
+      }
     };
     if (!loading && pendingRef.current) {
       const pending = pendingRef.current;

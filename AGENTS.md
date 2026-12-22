@@ -41,6 +41,6 @@
 - Keep SEO helpers in seo.ts and public reads in seo-public.server.ts via seo.functions.ts; anonymous projections preserve account privacy.
 - Keep category/province SEO on existing query URLs; index only real live content and noindex detailed filters to avoid duplicates.
 - Stream paginated public sitemap reads, omit non-content timestamps and fail incomplete reads; never substitute admin access.
-- Native Android push uses only Median `firebaseMessaging` and the authenticated token RPC; the durable outbox and managed cron own delivery, while existing chat, auth and in-app notifications remain unchanged.
+- Native Android push uses Median `firebaseMessaging` and authenticated token RPCs; keep chat and owner-validated listing delivery in separate durable queues under the managed cron, so listing failures never change chat, auth or existing in-app notifications.
 
 - Keep immediate publication and exact 365-day activation dates enforced in listing insert/update guards, including legacy pending requests; preserve ownership, banned-account and rejected/suspended-listing boundaries so older clients cannot bypass or diverge from publication policy.

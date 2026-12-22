@@ -66,3 +66,7 @@
 
 - [x] Improve only Home listing word search and suggestions for Persian/Arabic kaf/yeh, spaces/half-spaces and reordered words; preserve distinct Pashto letters, original text and existing filters/access.
 - [x] Verify live guest searches and suggestions at Android/desktop sizes and run 163 regression tests; physical Android APK unavailable; do not publish.
+
+- [x] Extend Android push to owner listing-status and expiry notifications, preserving chat and in-app behavior; private queue/owner trigger and rollback-only lease checks passed.
+- [x] Add native permission status/retry and listing-tap navigation; three-language Android browser simulations, desktop isolation, unauthorized callback 401 and 176 tests passed; independent review found no critical/high issues.
+- [ ] Verify real Android closed-app delivery — requires owner’s installed Median APK and physical device; do not publish automatically.
