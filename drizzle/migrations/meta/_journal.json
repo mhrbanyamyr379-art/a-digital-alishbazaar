@@ -246,6 +246,27 @@
       "when": 1797951212809,
       "tag": "0034_private_chat_voice_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797987366822,
+      "tag": "0035_safe_moderation_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797987437548,
+      "tag": "0036_moderation_review_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797987487373,
+      "tag": "0037_moderation_background_context",
+      "breakpoints": true
     }
   ]
 }

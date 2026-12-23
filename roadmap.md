@@ -74,3 +74,8 @@
 - [x] Add private five-minute chat voice recording, preview/cancel, stable retry, playback, deletion and notification previews; preserve text/image chat.
 - [x] Verify three-language 360/414px and desktop recording/cancel/retry/playback, five-minute auto-stop without auto-send, permission failures, and existing text/photo sends using intercepted app requests; 185 unit tests pass, rollback-only invalid-duration/path/missing-file checks pass, and independent review found no critical/high issues.
 - [ ] Verify real voice delivery and microphone permission on owner’s installed Android APK — requires physical phone and two app accounts; do not publish automatically.
+
+- [ ] Moderation stage 1: additive secure foundation, exclusive main admin, RLS and preservation checks.
+- [ ] Moderation stage 2: durable background signals and three-language duplicate-safe reports; verify rules.
+- [ ] Moderation stage 3: prioritized admin review, reasoned warnings/removal/restoration and history; verify access and actions.
+- [ ] Moderation stage 4: real-review seller verification/revocation, regression tests and Android-first browser checks.

@@ -250,6 +250,43 @@ export type Database = {
           },
         ]
       }
+      listing_photo_hashes: {
+        Row: {
+          listing_id: string
+          path: string
+          seller_id: string
+          sha256: string
+        }
+        ComputedFields: never
+        Insert: {
+          listing_id: string
+          path: string
+          seller_id: string
+          sha256: string
+        }
+        Update: {
+          listing_id?: string
+          path?: string
+          seller_id?: string
+          sha256?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_photo_hashes_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_photo_hashes_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_push_outbox: {
         Row: {
           attempts: number
@@ -314,6 +351,51 @@ export type Database = {
             columns: ["recipient_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listing_review_states: {
+        Row: {
+          checked_at: string | null
+          checked_signature: string | null
+          cleared_at: string | null
+          cleared_by: string | null
+          cleared_signature: string | null
+          listing_id: string
+          reasons: string[]
+          removed_at: string | null
+          review_note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string | null
+          checked_signature?: string | null
+          cleared_at?: string | null
+          cleared_by?: string | null
+          cleared_signature?: string | null
+          listing_id: string
+          reasons?: string[]
+          removed_at?: string | null
+          review_note?: string | null
+        }
+        Update: {
+          checked_at?: string | null
+          checked_signature?: string | null
+          cleared_at?: string | null
+          cleared_by?: string | null
+          cleared_signature?: string | null
+          listing_id?: string
+          reasons?: string[]
+          removed_at?: string | null
+          review_note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_review_states_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: true
+            referencedRelation: "listings"
             referencedColumns: ["id"]
           },
         ]
@@ -556,6 +638,66 @@ export type Database = {
             columns: ["reply_to_id"]
             isOneToOne: false
             referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      moderation_jobs: {
+        Row: {
+          attempts: number
+          listing_id: string
+          locked_until: string | null
+          processed_revision: number
+          revision: number
+          updated_at: string
+          worker: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          listing_id: string
+          locked_until?: string | null
+          processed_revision?: number
+          revision?: number
+          updated_at?: string
+          worker?: string | null
+        }
+        Update: {
+          attempts?: number
+          listing_id?: string
+          locked_until?: string | null
+          processed_revision?: number
+          revision?: number
+          updated_at?: string
+          worker?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moderation_jobs_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: true
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      moderation_owners: {
+        Row: {
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          user_id: string
+        }
+        Update: {
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moderation_owners_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -852,6 +994,49 @@ export type Database = {
         }
         Relationships: []
       }
+      seller_verifications: {
+        Row: {
+          review_reason: string
+          reviewed_by: string | null
+          revoked_at: string | null
+          seller_id: string
+          verified: boolean
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          review_reason: string
+          reviewed_by?: string | null
+          revoked_at?: string | null
+          seller_id: string
+          verified?: boolean
+          verified_at?: string | null
+        }
+        Update: {
+          review_reason?: string
+          reviewed_by?: string | null
+          revoked_at?: string | null
+          seller_id?: string
+          verified?: boolean
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_verifications_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seller_verifications_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subcategories: {
         Row: {
           category: string
@@ -1033,8 +1218,45 @@ export type Database = {
           total_count: number
         }[]
       }
+      admin_listing_history: {
+        Args: { _limit?: number; _listing_id: string; _offset?: number }
+        Returns: Json
+      }
+      admin_permissions: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_review_action: {
+        Args: { _action: string; _listing_id: string; _reason: string }
+        Returns: undefined
+      }
+      admin_review_listings: {
+        Args: {
+          _category?: string
+          _limit?: number
+          _offset?: number
+          _province?: string
+          _reason?: string
+          _scope?: string
+          _search?: string
+          _since?: string
+          _sort?: string
+          _status?: string
+        }
+        Returns: Json
+      }
       admin_set_listing_status: {
         Args: { _listing_id: string; _reason?: string; _status: string }
+        Returns: undefined
+      }
+      admin_set_moderator: {
+        Args: { _enabled: boolean; _reason: string; _user_id: string }
+        Returns: undefined
+      }
+      admin_set_seller_verification: {
+        Args: {
+          _real_review?: boolean
+          _reason: string
+          _seller_id: string
+          _verified: boolean
+        }
         Returns: undefined
       }
       admin_set_user_banned: {
@@ -1045,6 +1267,23 @@ export type Database = {
       admin_update_report: {
         Args: { _note?: string; _report_id: string; _status: string }
         Returns: undefined
+      }
+      admin_verification_details: {
+        Args: { _seller_ids: string[] }
+        Returns: {
+          review_reason: string
+          reviewed_by: string | null
+          revoked_at: string | null
+          seller_id: string
+          verified: boolean
+          verified_at: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "seller_verifications"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       am_i_blocked_by: { Args: { _other_id: string }; Returns: boolean }
       claim_listing_push: {
@@ -1066,6 +1305,24 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "listing_push_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_moderation_jobs: {
+        Args: { _limit?: number; _worker: string }
+        Returns: {
+          attempts: number
+          listing_id: string
+          locked_until: string | null
+          processed_revision: number
+          revision: number
+          updated_at: string
+          worker: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "moderation_jobs"
           isOneToOne: false
           isSetofReturn: true
         }
@@ -1147,9 +1404,19 @@ export type Database = {
         Returns: undefined
       }
       mark_conversation_read: { Args: { _conv_id: string }; Returns: undefined }
+      moderation_context: { Args: { _listing_id: string }; Returns: Json }
+      moderation_duplicate_photo: {
+        Args: { _listing_id: string }
+        Returns: boolean
+      }
+      moderation_normalized_title: { Args: { _text: string }; Returns: string }
       notify_expiring_listings: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      public_seller_verification: {
+        Args: { _seller_id: string }
+        Returns: Json
       }
       record_listing_push_delivery: {
         Args: { _id: string; _token: string; _worker: string }
@@ -1180,6 +1447,17 @@ export type Database = {
           _id: string
           _outcome: string
           _retry_after?: number
+          _worker: string
+        }
+        Returns: undefined
+      }
+      settle_moderation_job: {
+        Args: {
+          _listing_id: string
+          _reasons: string[]
+          _revision: number
+          _signature: string
+          _success: boolean
           _worker: string
         }
         Returns: undefined
