@@ -1,3 +1,4 @@
+import { SellerVerification } from "@/components/SellerVerification";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -305,6 +306,7 @@ function SellerPage() {
           </div>
           <div className="flex-1 min-w-0">
             <h1 className="font-display text-xl font-black leading-tight truncate">{profile.display_name}</h1>
+            <SellerVerification sellerId={id} />
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-primary-foreground/85">
               {profile.rating_count > 0 && (
                 <span className="flex items-center gap-1">

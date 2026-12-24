@@ -1,0 +1,64 @@
+-- Rollback-only regression checks via the privileged Lovable Cloud SQL tool.
+-- Never creates or edits auth.users. Fixtures and role changes do not persist.
+BEGIN;
+DO $$
+DECLARE owner_id uuid; seller uuid; reporter uuid; pair record; lid uuid; rid uuid; denied boolean; status_value text; expiry timestamptz; rev bigint;
+BEGIN
+ SELECT user_id INTO owner_id FROM public.moderation_owners;
+ SELECT id INTO seller FROM public.profiles WHERE NOT is_banned AND id<>owner_id LIMIT 1;
+ SELECT id INTO reporter FROM public.profiles WHERE NOT is_banned AND id NOT IN(owner_id,seller) LIMIT 1;
+ SELECT category,id INTO pair FROM public.subcategories LIMIT 1;
+ PERFORM set_config('request.jwt.claim.sub',seller::text,true);
+ INSERT INTO public.listings(seller_id,title,description,price,category,subcategory,province,status)
+ VALUES(seller,'Rollback review fixture','Ordinary multilingual موټر car',0,pair.category,pair.id,'kabul','pending') RETURNING id,status::text,expires_at INTO lid,status_value,expiry;
+ IF status_value<>'active' OR expiry<>now()+interval '365 days' THEN RAISE EXCEPTION 'Immediate 365-day publication failed'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.moderation_jobs WHERE listing_id=lid) THEN RAISE EXCEPTION 'Missing durable review job'; END IF;
+ denied:=false; BEGIN PERFORM public.admin_review_action(lid,'remove','Ordinary user'); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Ordinary user could moderate'; END IF;
+ denied:=false; BEGIN PERFORM public.admin_permissions(); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Ordinary user could enter admin'; END IF;
+ denied:=false; BEGIN PERFORM public.admin_set_seller_verification(seller,true,'Fake identity check',true); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Ordinary user could verify'; END IF;
+ denied:=false; BEGIN INSERT INTO public.user_roles(user_id,role) VALUES(seller,'admin'); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Ordinary user could escalate'; END IF;
+ PERFORM set_config('request.jwt.claim.sub',reporter::text,true);
+ INSERT INTO public.reports(reporter_id,listing_id,reason,status,admin_notes,reviewed_by) VALUES(reporter,lid,'scam','resolved','Forged note',reporter) RETURNING id INTO rid;
+ IF NOT EXISTS(SELECT 1 FROM public.reports WHERE id=rid AND status='open' AND admin_notes IS NULL AND reviewed_by IS NULL) THEN RAISE EXCEPTION 'Forged report fields survived'; END IF;
+ denied:=false; BEGIN INSERT INTO public.reports(reporter_id,listing_id,reason) VALUES(reporter,lid,'fake'); EXCEPTION WHEN unique_violation THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Duplicate report accepted'; END IF;
+ PERFORM set_config('request.jwt.claim.sub',owner_id::text,true);
+ IF NOT (public.admin_permissions()->>'main_admin')::boolean THEN RAISE EXCEPTION 'Main admin permission missing'; END IF;
+ denied:=false; BEGIN INSERT INTO public.user_roles(user_id,role) VALUES(seller,'admin'); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Second main admin allowed'; END IF;
+ PERFORM public.admin_review_action(lid,'warning','Please clarify the advertised details');
+ IF NOT EXISTS(SELECT 1 FROM public.notifications WHERE listing_id=lid AND user_id=seller AND type='admin_warning') THEN RAISE EXCEPTION 'Warning notification missing'; END IF;
+ PERFORM public.admin_review_action(lid,'remove','Confirmed violation for rollback test');
+ IF (SELECT status::text FROM public.listings WHERE id=lid)<>'rejected' OR NOT EXISTS(SELECT 1 FROM public.listing_review_states WHERE listing_id=lid AND removed_at IS NOT NULL) THEN RAISE EXCEPTION 'Removal not reversible'; END IF;
+ PERFORM public.admin_review_action(lid,'restore','Reviewed and restored in rollback test');
+ IF (SELECT status::text FROM public.listings WHERE id=lid)<>'active' OR EXISTS(SELECT 1 FROM public.listing_review_states WHERE listing_id=lid AND removed_at IS NOT NULL) THEN RAISE EXCEPTION 'Restore failed'; END IF;
+ UPDATE public.moderation_jobs SET worker='rollback',locked_until=now()+interval '120 seconds' WHERE listing_id=lid RETURNING revision INTO rev;
+ PERFORM public.settle_moderation_job(lid,'rollback',rev,ARRAY['zero_price'],'fixture-signature',true);
+ IF (SELECT status::text FROM public.listings WHERE id=lid)<>'active' THEN RAISE EXCEPTION 'Signal changed publication'; END IF;
+ PERFORM public.admin_review_action(lid,'clear','Free listing was reviewed as legitimate');
+ IF cardinality((SELECT reasons FROM public.listing_review_states WHERE listing_id=lid))<>0 THEN RAISE EXCEPTION 'Clear failed'; END IF;
+ UPDATE public.moderation_jobs SET revision=revision+1,worker='rollback',locked_until=now()+interval '120 seconds' WHERE listing_id=lid RETURNING revision INTO rev;
+ PERFORM public.settle_moderation_job(lid,'rollback',rev,ARRAY['zero_price'],'fixture-signature',true);
+ IF cardinality((SELECT reasons FROM public.listing_review_states WHERE listing_id=lid))<>0 THEN RAISE EXCEPTION 'Cleared unchanged signal returned'; END IF;
+ denied:=false; BEGIN PERFORM public.admin_set_seller_verification(seller,true,'No real review',false); EXCEPTION WHEN raise_exception THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Verification allowed without real review'; END IF;
+ PERFORM public.admin_set_seller_verification(seller,true,'Real review fixture',true);
+ IF NOT (public.public_seller_verification(seller)->>'verified')::boolean THEN RAISE EXCEPTION 'Verified badge missing'; END IF;
+ PERFORM public.admin_set_seller_verification(seller,false,'Review withdrawn fixture',false);
+ IF (public.public_seller_verification(seller)->>'verified')::boolean OR NOT EXISTS(SELECT 1 FROM public.seller_verifications WHERE seller_id=seller AND verified_at IS NOT NULL AND revoked_at IS NOT NULL) THEN RAISE EXCEPTION 'Revocation history failed'; END IF;
+ PERFORM public.admin_set_moderator(reporter,true,'Approved rollback moderator');
+ PERFORM set_config('request.jwt.claim.sub',reporter::text,true);
+ denied:=false; BEGIN PERFORM public.admin_set_moderator(seller,true,'Moderator escalates'); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Moderator could grant roles'; END IF;
+ PERFORM set_config('request.jwt.claim.sub',owner_id::text,true);
+ PERFORM public.admin_set_moderator(reporter,false,'Remove rollback moderator');
+ PERFORM public.admin_set_user_banned(seller,true,'Rollback account suspension');
+ IF (SELECT status::text FROM public.listings WHERE id=lid)<>'suspended' THEN RAISE EXCEPTION 'Existing account suspension broke'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.admin_audit_log WHERE target_id=lid AND action='review_warning') OR NOT EXISTS(SELECT 1 FROM public.admin_audit_log WHERE target_id=seller AND action='seller_verification_revoked') THEN RAISE EXCEPTION 'Audit trail missing'; END IF;
+ RAISE NOTICE 'PASS: immediate publication, queue, ordinary-user denial, exclusive admin, report integrity/deduplication, warnings, reversible removal, clearance, real-review verification/revocation, moderator controls, existing bans and audit';
+END $$;
+ROLLBACK;

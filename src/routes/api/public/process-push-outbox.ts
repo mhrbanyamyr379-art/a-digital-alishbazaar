@@ -29,9 +29,6 @@ export const Route = createFileRoute("/api/public/process-push-outbox")({
             "Push outbox dispatcher failed",
             error instanceof Error ? error.message : "Unknown error",
           );
-          // Review has its own failure boundary and never changes push delivery.
-          const { dispatchModeration } = await import("@/lib/moderation.server");
-          await dispatchModeration(supabaseAdmin, worker).catch(() => console.error("Listing review postponed"));
           return Response.json(
             { ok: false, error: "Push dispatch failed" },
             { status: 500, headers: { "Cache-Control": "no-store" } },

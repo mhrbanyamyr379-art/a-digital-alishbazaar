@@ -1,3 +1,4 @@
+import { moderationText } from "@/lib/moderation";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -71,6 +72,7 @@ function typeLabel(type: string, t: (k: string) => string) {
 }
 
 function typeIcon(type: string) {
+  if (type === "admin_warning") return AlertTriangle;
   if (type === "message") return MessageCircle;
   if (type === "favorite") return Heart;
   if (type === "review") return Star;
@@ -320,7 +322,7 @@ function NotificationsPage() {
                   {body && <span dir="auto" className="mt-1 block break-words text-sm font-normal leading-6 text-muted-foreground">{body}</span>}
                   <span className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-5">
                     {n.read_at ? <Check aria-label={t("tabRead")} className="size-3.5 shrink-0 text-muted-foreground" /> : <span role="img" aria-label={t("tabUnread")} className="size-2 shrink-0 rounded-full bg-primary" />}
-                    <span className={cn("font-semibold", n.read_at ? "text-muted-foreground" : "text-primary")}>{typeLabel(n.type, t)}</span>
+                    <span className={cn("font-semibold", n.read_at ? "text-muted-foreground" : "text-primary")}>{n.type === "admin_warning" ? moderationText(lang,"warning") : typeLabel(n.type, t)}</span>
                     <span aria-hidden="true" className="text-muted-foreground">·</span>
                     <time dateTime={n.created_at} className="font-normal text-muted-foreground">{timeAgo(n.created_at, lang)}</time>
                   </span>

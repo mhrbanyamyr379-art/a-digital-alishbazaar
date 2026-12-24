@@ -15,6 +15,7 @@ import { AdminAudit } from "@/components/admin/AdminAudit";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
+  head: () => ({meta:[{title:"مدیریت الیش | Alish Admin"},{name:"description",content:"Authorized listing review, reports and seller verification."},{property:"og:title",content:"Alish Admin"},{property:"og:description",content:"Authorized listing review and reports."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"},{name:"robots",content:"noindex,nofollow"}]}),
 });
 
 type Tab = "listings" | "reports" | "users" | "audit";

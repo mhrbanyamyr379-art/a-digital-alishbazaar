@@ -1,3 +1,4 @@
+import { moderationText, REPORT_REASONS } from "@/lib/moderation";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -130,7 +131,7 @@ export function AdminReports() {
           <div key={r.id} className="rounded-xl border border-border bg-card p-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-sm font-bold">{r.reason}</p>
+                <p className="text-sm font-bold">{REPORT_REASONS.some(v=>v===r.reason) ? moderationText(lang,r.reason) : r.reason}</p>
                 {r.details && <p className="mt-0.5 break-words text-xs text-muted-foreground">{r.details}</p>}
               </div>
               <span

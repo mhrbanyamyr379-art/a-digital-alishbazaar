@@ -1,3 +1,7 @@
+import { moderationText, FLAG_REASONS } from "@/lib/moderation";
+import { Button } from "@/components/ui/button";
+import { ReviewActionDialog, type ReviewAction } from "./ReviewActionDialog";
+import { ListingHistory } from "./ListingHistory";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -41,6 +45,9 @@ type Row = {
   report_count: number;
   image_url: string | null;
   total_count: number;
+  flag_reasons: string[];
+  removed_at: string | null;
+  description: string;
 };
 
 const STATUSES = ["pending", "active", "rejected", "suspended", "sold", "expired"] as const;
@@ -57,63 +64,43 @@ const statusLabel: Record<string, string> = {
 export function AdminListings() {
   const { t, lang, locName } = useI18n();
   const qc = useQueryClient();
+  const m = (key: string) => moderationText(lang,key);
+  const [scope,setScope]=useState("review");
+  const [flagReason,setFlagReason]=useState("");
+  const [actionFor,setActionFor]=useState<{id:string;action:ReviewAction}|null>(null);
+  const [historyFor,setHistoryFor]=useState<string|null>(null);
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<string>("pending");
+  const [status, setStatus] = useState<string>("");
   const [category, setCategory] = useState("");
   const [province, setProvince] = useState("");
   const [days, setDays] = useState("");
-  const [sort, setSort] = useState("newest");
+  const [sort, setSort] = useState("priority");
   const [page, setPage] = useState(0);
-  const [reasonFor, setReasonFor] = useState<{ id: string; action: "rejected" | "suspended" } | null>(null);
-  const [reason, setReason] = useState("");
 
   const listQuery = useQuery({
-    queryKey: ["admin-listings", query, status, category, province, days, sort, page],
-    queryFn: async (): Promise<Row[]> => {
+    queryKey: ["admin-listings", query, status, category, province, days, sort, scope, flagReason, page],
+    queryFn: async (): Promise<{rows:Row[];total:number}> => {
       const since = days ? new Date(Date.now() - Number(days) * 864e5).toISOString() : undefined;
-      const { data, error } = await supabase.rpc("admin_list_listings", {
+      const { data, error } = await supabase.rpc("admin_review_listings", {
         _search: query || undefined,
         _status: status || undefined,
         _category: category || undefined,
         _province: province || undefined,
         _since: since ?? undefined,
         _sort: sort,
+        _scope: scope,
+        _reason: flagReason || undefined,
         _limit: PAGE,
         _offset: page * PAGE,
       });
       if (error) throw error;
-      return (data ?? []) as unknown as Row[];
+      return data as unknown as {rows:Row[];total:number};
     },
   });
 
-  const mutate = useMutation({
-    mutationFn: async (v: { id: string; status: string; reason?: string }) => {
-      const { error } = await supabase.rpc("admin_set_listing_status", {
-        _listing_id: v.id,
-        _status: v.status,
-        _reason: v.reason ?? undefined,
-      });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success(t("actionDone"));
-      qc.invalidateQueries({ queryKey: ["admin-listings"] });
-      qc.invalidateQueries({ queryKey: ["admin-stats"] });
-    },
-    onError: (e) => toast.error(t(adminErrorKey(e))),
-  });
-
-  const total = listQuery.data?.[0]?.total_count ?? 0;
+  const total = listQuery.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(Number(total) / PAGE));
-
-  const submitReason = () => {
-    if (!reasonFor) return;
-    if (reason.trim().length < 3) return toast.error(t("reasonRequired"));
-    mutate.mutate({ id: reasonFor.id, status: reasonFor.action, reason: reason.trim() });
-    setReasonFor(null);
-    setReason("");
-  };
 
   const select = "min-w-0 rounded-lg border border-border bg-card px-2 py-2 text-xs";
 
@@ -141,6 +128,11 @@ export function AdminListings() {
         </button>
       </form>
 
+      <p className="text-xs text-muted-foreground">{m("signalNote")}</p>
+      <div className="grid grid-cols-2 gap-2">
+        <select aria-label={m("review")} className={select} value={scope} onChange={e=>{setScope(e.target.value);setPage(0);}}><option value="review">{m("review")}</option><option value="all">{m("all")}</option></select>
+        <select aria-label={m("reasonFilter")} className={select} value={flagReason} onChange={e=>{setFlagReason(e.target.value);setPage(0);}}><option value="">{m("reasonFilter")}</option><option value="reports">{m("reports")}</option>{FLAG_REASONS.map(r=><option key={r} value={r}>{m(r)}</option>)}</select>
+      </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         <select className={select} value={status} onChange={(e) => { setPage(0); setStatus(e.target.value); }}>
           <option value="">{t("all")}</option>
@@ -167,6 +159,8 @@ export function AdminListings() {
           <option value="30">{t("last30d")}</option>
         </select>
         <select className={select} value={sort} onChange={(e) => { setPage(0); setSort(e.target.value); }}>
+          <option value="priority">{m("priority")}</option>
+          <option value="reason">{m("reasonSort")}</option>
           <option value="newest">{t("newest")}</option>
           <option value="oldest">{t("datePosted")}</option>
           <option value="reported">{t("reportsCount")}</option>
@@ -179,12 +173,12 @@ export function AdminListings() {
       {listQuery.isError && (
         <ErrorBox message={t(adminErrorKey(listQuery.error))} onRetry={() => listQuery.refetch()} retry={t("retry")} />
       )}
-      {listQuery.data?.length === 0 && (
+      {listQuery.data?.rows.length === 0 && (
         <p className="py-10 text-center text-sm text-muted-foreground">{t("noResults")}</p>
       )}
 
       <div className="flex flex-col gap-2">
-        {listQuery.data?.map((l) => (
+        {listQuery.data?.rows.map((l) => (
           <div key={l.id} className="rounded-xl border border-border bg-card p-3">
             <div className="flex gap-3">
               <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-secondary">
@@ -234,76 +228,21 @@ export function AdminListings() {
               </div>
             </div>
 
+            {l.flag_reasons?.length>0 && <ul className="mt-2 rounded-lg bg-accent/10 p-2 text-xs">{l.flag_reasons.map(r=><li key={r}>{m(r)}</li>)}</ul>}
+            <p className="mt-2 whitespace-pre-wrap break-words text-xs text-muted-foreground">{l.description}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {l.status !== "active" && (
-                <button
-                  disabled={mutate.isPending}
-                  onClick={() => mutate.mutate({ id: l.id, status: "active" })}
-                  className="rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50"
-                >
-                  {t("approve")}
-                </button>
-              )}
-              {l.status !== "rejected" && (
-                <button
-                  disabled={mutate.isPending}
-                  onClick={() => { setReason(""); setReasonFor({ id: l.id, action: "rejected" }); }}
-                  className="rounded-md bg-destructive px-3 py-1.5 text-xs font-bold text-destructive-foreground disabled:opacity-50"
-                >
-                  {t("reject")}
-                </button>
-              )}
-              {l.status !== "suspended" && (
-                <button
-                  disabled={mutate.isPending}
-                  onClick={() => { setReason(""); setReasonFor({ id: l.id, action: "suspended" }); }}
-                  className="rounded-md border border-border px-3 py-1.5 text-xs font-bold"
-                >
-                  {t("suspend")}
-                </button>
-              )}
-              <Link
-                to="/listing/$id"
-                params={{ id: l.id }}
-                className="rounded-md border border-border px-3 py-1.5 text-xs font-bold"
-              >
-                {t("viewListing")}
-              </Link>
+              {(["warning","suspend","remove","clear","restore"] as ReviewAction[]).filter(a=> a==="restore" ? ["suspended","rejected","expired"].includes(l.status) : a==="clear" ? l.flag_reasons?.length>0 : a==="suspend" ? l.status!=="suspended" : a==="remove" ? !l.removed_at : true).map(action=><Button key={action} size="sm" variant={action==="remove"?"destructive":"outline"} onClick={()=>setActionFor({id:l.id,action})}>{m(action)}</Button>)}
+              <Button size="sm" variant="secondary" onClick={()=>setHistoryFor(l.id)}>{m("history")}</Button>
+              <Button size="sm" variant="outline" asChild><Link to="/listing/$id" params={{id:l.id}}>{t("viewListing")}</Link></Button>
             </div>
           </div>
         ))}
       </div>
 
+      {actionFor && <ReviewActionDialog target={actionFor} close={()=>setActionFor(null)} />}
+      {historyFor && <ListingHistory id={historyFor} close={()=>setHistoryFor(null)} />}
       <Pager page={page} pages={pages} setPage={setPage} />
 
-      <Dialog open={!!reasonFor} onOpenChange={(o) => !o && setReasonFor(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{reasonFor?.action === "suspended" ? t("suspend") : t("reject")}</DialogTitle>
-          </DialogHeader>
-          <textarea
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            rows={3}
-            maxLength={300}
-            placeholder={t("rejectionReason")}
-            className="w-full rounded-lg border border-border bg-card p-2 text-sm"
-          />
-          <DialogFooter>
-            <button onClick={() => setReasonFor(null)} className="rounded-md border border-border px-3 py-2 text-xs font-bold">
-              {t("cancel")}
-            </button>
-            <button
-              onClick={submitReason}
-              disabled={mutate.isPending}
-              className="flex items-center gap-1 rounded-md bg-destructive px-3 py-2 text-xs font-bold text-destructive-foreground disabled:opacity-50"
-            >
-              {mutate.isPending && <Loader2 className="size-3 animate-spin" />}
-              {t("submit")}
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

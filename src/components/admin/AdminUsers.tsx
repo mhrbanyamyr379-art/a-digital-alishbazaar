@@ -1,3 +1,4 @@
+import { SellerAdminActions, type Verification } from "./SellerAdminActions";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -55,6 +56,9 @@ export function AdminUsers() {
       return (data ?? []) as unknown as UserRow[];
     },
   });
+
+  const permissions = useQuery({queryKey:["admin-permissions"],queryFn:async()=>{const {data,error}=await supabase.rpc("admin_permissions");if(error)throw error;return data as {main_admin:boolean;admin:boolean};}});
+  const verifications = useQuery({queryKey:["admin-verifications",listQuery.data?.map(r=>r.id)],enabled:!!listQuery.data?.length,queryFn:async()=>{const {data,error}=await supabase.rpc("admin_verification_details",{_seller_ids:(listQuery.data??[]).map(r=>r.id)});if(error)throw error;return data;}});
 
   const mutate = useMutation({
     mutationFn: async (v: { id: string; banned: boolean; reason?: string }) => {
@@ -150,11 +154,12 @@ export function AdminUsers() {
               <p className="mt-1 rounded-md bg-destructive/5 p-1.5 text-[11px] text-destructive">{u.banned_reason}</p>
             )}
 
+            <SellerAdminActions id={u.id} staff={u.is_admin} permissions={permissions.data} verification={verifications.data?.find(v=>v.seller_id===u.id) as Verification|undefined} />
             <div className="mt-2 flex flex-wrap gap-2">
               <Link to="/seller/$id" params={{ id: u.id }} className="rounded-md border border-border px-3 py-1.5 text-xs font-bold">
                 {t("viewProfile")}
               </Link>
-              {!u.is_admin &&
+              {permissions.data?.admin && !u.is_admin &&
                 (u.is_banned ? (
                   <button
                     disabled={mutate.isPending}

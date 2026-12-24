@@ -1,3 +1,5 @@
+import { REPORT_REASONS, moderationText } from "@/lib/moderation";
+import { Button } from "@/components/ui/button";
 import { Linkify } from "@/components/Linkify";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -637,7 +639,9 @@ function ContactAction({
 
 
 function ReportDialog({ listingId }: { listingId: string }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const m = (key: string) => moderationText(lang, key);
+  const [sending, setSending] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -646,10 +650,13 @@ function ReportDialog({ listingId }: { listingId: string }) {
 
   const submit = async () => {
     if (!user) return navigate({ to: "/auth" });
+    if (sending || !REPORT_REASONS.some(r => r === reason)) return;
+    setSending(true);
     const { error } = await supabase
       .from("reports")
-      .insert({ reporter_id: user.id, listing_id: listingId, reason, details });
-    if (error) toast.error(t("errorTitle"));
+      .insert({ reporter_id: user.id, listing_id: listingId, reason, details: details.trim() });
+    setSending(false);
+    if (error) toast.error(error.code === "23505" ? m("duplicateReport") : error.message.includes("report rate limit") ? m("rateLimit") : t("errorTitle"));
     else {
       toast.success(t("saved"));
       setOpen(false);
@@ -669,26 +676,23 @@ function ReportDialog({ listingId }: { listingId: string }) {
           <DialogTitle>{t("report")}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-3">
-          <input
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder={t("reportReason")}
-            className="rounded-lg border border-border bg-background p-3 text-sm"
-          />
+          <label className="text-sm font-semibold" htmlFor="report-reason">{m("reportReason")}</label>
+          <select id="report-reason" value={reason} onChange={e => setReason(e.target.value)} className="rounded-lg border border-border bg-background p-3 text-sm">
+            <option value="">{m("reportReason")}</option>
+            {REPORT_REASONS.map(r => <option key={r} value={r}>{m(r)}</option>)}
+          </select>
           <textarea
             value={details}
             onChange={(e) => setDetails(e.target.value)}
-            placeholder={t("description")}
+            placeholder={m("details")}
+            aria-label={m("details")}
+            maxLength={2000}
             rows={3}
             className="rounded-lg border border-border bg-background p-3 text-sm"
           />
-          <button
-            onClick={submit}
-            disabled={!reason}
-            className="rounded-lg bg-primary py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
-          >
-            {t("submit")}
-          </button>
+          <Button onClick={submit} disabled={!reason || sending}>
+            {sending && <Loader2 className="size-4 animate-spin" />}{t("submit")}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>
