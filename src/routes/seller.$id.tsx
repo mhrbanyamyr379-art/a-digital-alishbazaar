@@ -1,3 +1,4 @@
+import { reportFailure } from "@/lib/moderation";
 import { SellerVerification } from "@/components/SellerVerification";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -130,6 +131,7 @@ function SellerPage() {
   const { data: profile, isLoading } = useQuery({
     queryKey: ["seller", id],
     queryFn: () => fetchSellerMeta(id),
+    initialData: Route.useLoaderData(),
   });
 
   const { data: listings, isLoading: listingsLoading, error: listingsError, refetch: refetchListings } = useQuery({
@@ -241,9 +243,15 @@ function SellerPage() {
   };
 
 
-  const reportSeller = () => {
+  const reportSeller = async () => {
     if (!user) return navigate({ to: "/auth" });
-    toast.success(t("saved"));
+    const reason = window.prompt(t("reportReason"))?.trim();
+    if (!reason) return;
+    if (reason.length > 200) { toast.error(t("errorTitle")); return; }
+    const { error } = await supabase.from("reports").insert({reporter_id:user.id,reported_user_id:id,reason});
+    const failure = reportFailure(error,lang,t("errorTitle"));
+    if (failure) toast.error(failure);
+    else toast.success(t("saved"));
   };
 
   if (isLoading) {
