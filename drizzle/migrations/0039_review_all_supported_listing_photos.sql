@@ -1,0 +1,1 @@
+DO $$ DECLARE definition text; BEGIN SELECT pg_get_functiondef('public.moderation_context(uuid)'::regprocedure) INTO definition; IF position('LIMIT 6' IN definition)=0 THEN RAISE EXCEPTION 'Expected photo bound not found'; END IF; EXECUTE replace(definition,'LIMIT 6','LIMIT 10'); END $$;

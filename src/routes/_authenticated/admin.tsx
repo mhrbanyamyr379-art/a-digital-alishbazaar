@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AlertTriangle, ClipboardList, Flag, Package, ScrollText, Users as UsersIcon } from "lucide-react";
@@ -14,6 +15,7 @@ import { AdminUsers } from "@/components/admin/AdminUsers";
 import { AdminAudit } from "@/components/admin/AdminAudit";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  validateSearch: z.object({scope:z.string().optional(),reason:z.string().optional(),sort:z.string().optional()}),
   component: AdminPage,
   head: () => ({meta:[{title:"مدیریت الیش | Alish Admin"},{name:"description",content:"Authorized listing review, reports and seller verification."},{property:"og:title",content:"Alish Admin"},{property:"og:description",content:"Authorized listing review and reports."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"},{name:"robots",content:"noindex,nofollow"}]}),
 });

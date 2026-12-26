@@ -18,6 +18,9 @@ export async function dispatchModeration(admin: Client, worker: string) {
       const hashes: { path: string; sha256: string }[] = [];
       for (const path of source.images) {
         if (!ownedModerationPhoto(path, l.seller_id)) continue;
+        const info = await admin.storage.from("listings").info(path);
+        if (info.error || !info.data || typeof info.data.size !== "number") throw new Error("Review photo metadata unavailable");
+        if (info.data.size > 8 * 1024 * 1024) continue;
         const download = await admin.storage.from("listings").download(path);
         if (download.error || !download.data) throw new Error("Review photo unavailable");
         if (download.data.size > 8 * 1024 * 1024) continue;

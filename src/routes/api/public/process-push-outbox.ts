@@ -13,13 +13,12 @@ export const Route = createFileRoute("/api/public/process-push-outbox")({
           const { dispatchPushOutbox } = await import("@/lib/push.server");
           const { dispatchListingPush } = await import("@/lib/listing-push.server");
           const worker = `cron:${crypto.randomUUID()}`;
+          const { dispatchModeration } = await import("@/lib/moderation.server");
           const [result, listings] = await Promise.all([
             dispatchPushOutbox(supabaseAdmin, worker, 3),
             dispatchListingPush(supabaseAdmin, worker, 3),
+            dispatchModeration(supabaseAdmin, worker).catch(() => console.error("Listing review postponed")),
           ]);
-          // Review has its own failure boundary and never changes push delivery.
-          const { dispatchModeration } = await import("@/lib/moderation.server");
-          await dispatchModeration(supabaseAdmin, worker).catch(() => console.error("Listing review postponed"));
           return Response.json(
             { ok: true, ...result, listings },
             { headers: { "Cache-Control": "no-store" } },

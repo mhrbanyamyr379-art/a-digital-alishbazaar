@@ -267,6 +267,20 @@
       "when": 1797987487373,
       "tag": "0037_moderation_background_context",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798243414263,
+      "tag": "0038_separate_user_and_listing_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798243498665,
+      "tag": "0039_review_all_supported_listing_photos",
+      "breakpoints": true
     }
   ]
 }

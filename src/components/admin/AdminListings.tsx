@@ -3,10 +3,9 @@ import { Button } from "@/components/ui/button";
 import { ReviewActionDialog, type ReviewAction } from "./ReviewActionDialog";
 import { ListingHistory } from "./ListingHistory";
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
-import { AlertTriangle, ChevronLeft, ChevronRight, Flag, Loader2, Search } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { AlertTriangle, ChevronLeft, ChevronRight, Flag, Search } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { StorageImage } from "@/components/StorageImage";
@@ -16,13 +15,7 @@ import { formatPrice, timeAgo, toLocalDigits } from "@/lib/format";
 import { CATEGORIES } from "@/data/categories";
 import { PROVINCES } from "@/data/provinces";
 import { cn } from "@/lib/utils";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+
 
 const PAGE = 20;
 
@@ -63,10 +56,13 @@ const statusLabel: Record<string, string> = {
 
 export function AdminListings() {
   const { t, lang, locName } = useI18n();
-  const qc = useQueryClient();
+  const api=getRouteApi("/_authenticated/admin");
+  const params=api.useSearch(); const navigate=api.useNavigate();
   const m = (key: string) => moderationText(lang,key);
-  const [scope,setScope]=useState("review");
-  const [flagReason,setFlagReason]=useState("");
+  const scope=params.scope==="all"?"all":"review";
+  const flagReason=params.reason??"";
+  const setScope=(value:string)=>navigate({search:prev=>({...prev,scope:value})});
+  const setFlagReason=(value:string)=>navigate({search:prev=>({...prev,reason:value||undefined})});
   const [actionFor,setActionFor]=useState<{id:string;action:ReviewAction}|null>(null);
   const [historyFor,setHistoryFor]=useState<string|null>(null);
   const [search, setSearch] = useState("");
@@ -75,7 +71,8 @@ export function AdminListings() {
   const [category, setCategory] = useState("");
   const [province, setProvince] = useState("");
   const [days, setDays] = useState("");
-  const [sort, setSort] = useState("priority");
+  const sort=["priority","reason","newest","oldest","reported"].includes(params.sort??"")?params.sort!:"priority";
+  const setSort=(value:string)=>navigate({search:prev=>({...prev,sort:value})});
   const [page, setPage] = useState(0);
 
   const listQuery = useQuery({

@@ -1,3 +1,4 @@
+import { reportFailure } from "@/lib/moderation";
 import { VoiceRecorder } from "@/components/VoiceRecorder";
 import { VoiceMessage } from "@/components/VoiceMessage";
 import { sendChatVoice, voiceText, type VoiceDraft } from "@/lib/chat-voice";
@@ -501,13 +502,17 @@ function ChatThread() {
     setHeaderMenu(false);
     const reason = window.prompt(t("reportReason"));
     if (!reason?.trim()) return;
-    await supabase.from("reports").insert({
+    if (reason.trim().length > 200) { toast.error(t("errorTitle")); return; }
+    const { error } = await supabase.from("reports").insert({
       reporter_id: user.id,
-      listing_id: conv?.listing_id ?? null,
+      listing_id: null,
+      reported_user_id: otherId,
       reason: reason.trim(),
       details: `User report: ${otherId}`,
     });
-    toast.success(t("saved"));
+    const failure = reportFailure(error, lang, t("errorTitle"));
+    if (failure) toast.error(failure);
+    else toast.success(t("saved"));
   };
 
   const copy = async (m: Msg) => {

@@ -39,7 +39,7 @@ export function moderationText(lang: string, key: string): string {
     other: ["سایر موارد", "نور موارد", "Other"],
     reportReason: ["دلیل گزارش", "د راپور دلیل", "Report reason"],
     details: ["توضیح تکمیلی (اختیاری)", "نور معلومات (اختیاري)", "Additional details (optional)"],
-    duplicateReport: ["قبلاً این آگهی را گزارش کرده‌اید.", "تاسو مخکې دا اعلان راپور کړی.", "You have already reported this listing."],
+    duplicateReport: ["قبلاً این مورد را گزارش کرده‌اید.", "تاسو مخکې دا مورد راپور کړی.", "You have already reported this item."],
     rateLimit: ["گزارش‌های زیادی ثبت کردید؛ بعداً دوباره کوشش کنید.", "ډېر راپورونه مو ثبت کړل؛ وروسته بیا هڅه وکړئ.", "Too many reports; please try again later."],
     warning: ["ارسال هشدار رسمی", "رسمي خبرداری لېږل", "Send official warning"],
     clear: ["رفع علامت مشکوک", "د شک نښه لرې کول", "Clear reviewed flags"],
@@ -62,4 +62,12 @@ export function moderationText(lang: string, key: string): string {
     revokedAt: ["تاریخ لغو", "د لغوه کولو نېټه", "Revoked on"],
   };
   return words[key]?.[lang === "en" ? 2 : lang === "ps" ? 1 : 0] ?? key;
+}
+
+/** A rejected write must never be presented as a saved report. */
+export function reportFailure(error: {code?:string;message?:string}|null,lang:string,fallback:string) {
+ if(!error)return null;
+ if(error.code==="23505")return moderationText(lang,"duplicateReport");
+ if(error.message?.includes("report rate limit"))return moderationText(lang,"rateLimit");
+ return fallback;
 }

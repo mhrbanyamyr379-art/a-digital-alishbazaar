@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moderationSignals, ownedModerationPhoto } from "./moderation";
+import { moderationSignals, ownedModerationPhoto, reportFailure } from "./moderation";
 const ordinary = { price: 100, negotiable: false, duplicateTitle: false, duplicatePhoto: false, reports: 0, referenceCount: 8, medianPrice: 100, title: "موټر Toyota", description: "A clean car", contact: "+93 700123456" };
 describe("fair background review signals", () => {
  it("leaves ordinary multilingual listings unflagged", () => expect(moderationSignals(ordinary)).toEqual([]));
@@ -21,4 +21,11 @@ describe("privileged moderation photo boundary", () => {
  it("refuses another user's photo",()=>expect(ownedModerationPhoto(`00000000-0000-0000-0000-000000000000/photo.webp`,owner)).toBe(false));
  it("refuses remote URLs",()=>expect(ownedModerationPhoto("https://example.org/private.webp",owner)).toBe(false));
  it("refuses traversal",()=>expect(ownedModerationPhoto(`${owner}/../private.webp`,owner)).toBe(false));
+});
+
+describe("report write outcomes",()=>{
+ it("only a successful write may show success",()=>expect(reportFailure(null,"en","Failed")).toBeNull());
+ it("never turns duplicate rejection into success",()=>expect(reportFailure({code:"23505"},"en","Failed")).toBe("You have already reported this item."));
+ it("surfaces rate-limit failures",()=>expect(reportFailure({message:"report rate limit"},"en","Failed")).toBe("Too many reports; please try again later."));
+ it("surfaces network failures",()=>expect(reportFailure({message:"Failed to fetch"},"en","Failed")).toBe("Failed"));
 });
