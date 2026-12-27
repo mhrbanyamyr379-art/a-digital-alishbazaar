@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.audit_staff_listing_change(),public.audit_staff_report_change(),public.enqueue_moderation_job(),public.guard_moderation_role(),public.guard_report_submission() FROM PUBLIC,anon,authenticated;
