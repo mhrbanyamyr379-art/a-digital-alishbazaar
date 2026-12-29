@@ -224,7 +224,7 @@ function ListingDetail() {
     queryFn: async () => {
       const { data } = await supabase
         .from("listings")
-        .select("id,title,price,currency,province,city,subcategory,created_at,is_featured,listing_images(url,position)")
+        .select("id,title,price,original_price,currency,province,city,subcategory,created_at,is_featured,listing_images(url,position)")
         .eq("status", "active")
         .eq("category", l!.category)
         .neq("id", l!.id)
@@ -244,6 +244,7 @@ function ListingDetail() {
           id: r.id,
           title: r.title,
           price: Number(r.price),
+          original_price: r.original_price != null ? Number(r.original_price) : null,
           currency: r.currency,
           province: r.province,
           city: r.city,
