@@ -75,7 +75,7 @@
 - [x] Verify three-language 360/414px and desktop recording/cancel/retry/playback, five-minute auto-stop without auto-send, permission failures, and existing text/photo sends using intercepted app requests; 185 unit tests pass, rollback-only invalid-duration/path/missing-file checks pass, and independent review found no critical/high issues.
 - [ ] Verify real voice delivery and microphone permission on owner’s installed Android APK — requires physical phone and two app accounts; do not publish automatically.
 
-- [ ] Moderation stage 1: additive secure foundation, exclusive main admin, RLS and preservation checks.
-- [ ] Moderation stage 2: durable background signals and three-language duplicate-safe reports; verify rules.
-- [ ] Moderation stage 3: prioritized admin review, reasoned warnings/removal/restoration and history; verify access and actions.
-- [ ] Moderation stage 4: real-review seller verification/revocation, regression tests and Android-first browser checks.
+- [x] Moderation stage 1: additive protected review/verification tables and exclusive confirmed main admin; grants/RLS and ordinary-user denials verified.
+- [x] Moderation stage 2: durable background signals, seller-owned photo hashes and three-language reports; publication/duplicates/report forgery/rate-limit rollback checks and protected dispatcher verified.
+- [x] Moderation stage 3: prioritized review, mandatory reasons, warnings, reversible removal/restoration, history and moderator controls; live owner panel and intercepted mobile/desktop actions verified; chat/seller false report success fixed.
+- [x] Moderation stage 4: real-review verification/revocation and audit dates; 209 unit tests, rollback-only security tests and three-language Android-sized/desktop checks pass; seller initial-render stability verified. No real seller was marked verified and app not published.

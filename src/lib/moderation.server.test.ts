@@ -6,7 +6,7 @@ function fixture(images:string[]=[]) {
  const seller="83fcbcbd-9f26-41f5-804a-b7c62cc7b3a7";
  const info=vi.fn(async()=>({data:{size:10},error:null}));
  const download=vi.fn(async()=>({data:new Blob(["photo data"]),error:null}));
- const from=vi.fn(()=>({delete:()=>({eq:async()=>({error:null})}),insert:async()=>({error:null})}));
+ const from=vi.fn((_table:string)=>({delete:()=>({eq:async()=>({error:null})}),insert:async()=>({error:null})}));
  const rpc=vi.fn(async(name:string)=> {
   if(name==="claim_moderation_jobs")return {data:[{listing_id:"listing-fixture",revision:7}],error:null};
   if(name==="moderation_context")return {data:{listing:{id:"listing-fixture",seller_id:seller,title:"Clean موټر car",description:"Good condition",price:100,negotiable:false,contact_phone:null,contact_whatsapp:null},images,duplicate_title:false,duplicate_path:false,reports:0,reference_count:0,median_price:null},error:null};
