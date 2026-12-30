@@ -27,7 +27,8 @@
 - [x] Enforce the selected suspended-account publication finding across creation, reactivation and renewal; preserve normal seller behavior
 - [x] Run rollback-only suspended-publication regression checks using the privileged Cloud SQL tool and mark only that selected finding fixed; no test rows remain
 - [ ] Selected create/republish review findings and staff self-approval finding — await owner confirmation of mandatory review and independent staff review policy
-- [ ] Selected deleted-chat-photo finding — confirm coordinated private photo delivery change and a safe treatment of previously issued storage links before changing live access
+- [x] Selected deleted-chat-photo finding: replace automatic signed links in chat thumbnails/lightboxes with authenticated no-store streaming and session-scoped blobs; preserve existing files, public/owner previews, uploads, audio, account deletion and permissions.
+- [x] Verify live authorized photo streaming, guest/nonparticipant denials, mobile/desktop thumbnails/lightboxes and simulated deleted-account/removed-message checks; 227 tests pass and independent review found no critical/high issues. Publishing is needed for live UI; already-issued links retain their original lifetime, and saved/downloaded copies cannot be revoked.
 - [x] Add the owner-uploaded full-screen first-visit welcome artwork with localized entry/close controls
 - [x] Verify welcome coverage, first-visit dismissal, subsequent visits and mobile/desktop languages (15 browser scenarios and 4 preference tests; physical Median app not available)
 

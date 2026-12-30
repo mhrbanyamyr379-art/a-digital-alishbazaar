@@ -46,3 +46,4 @@
 - Keep immediate publication and exact 365-day activation dates enforced in listing insert/update guards, including legacy pending requests; preserve ownership, banned-account and rejected/suspended-listing boundaries so older clients cannot bypass or diverge from publication policy.
 
 - Keep chat voice uploads in the private chat-audio bucket with sender-folder validation and live participant reads; use stable message IDs for retries and fetch blobs only on playback so private audio never needs public or reusable links.
+- Deliver private chat photos as session-scoped blobs from an authenticated no-store stream that checks live accounts, participants and sender-owned message references; never mint storage links, so copied endpoints cannot outlive access.

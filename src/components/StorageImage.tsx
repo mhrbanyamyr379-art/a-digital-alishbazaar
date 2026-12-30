@@ -4,37 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { immediatePhotoSource } from "@/lib/public-photo";
 import { useNetworkProfile } from "@/lib/network-profile";
 import { cn } from "@/lib/utils";
-
-const SIGNED_TTL_SECONDS = 600;
-const cache = new Map<string, { url: string; expires: number }>();
-const inflight = new Map<string, Promise<string | null>>();
-async function getSignedUrl(bucket: string, path: string): Promise<string | null> {
-  const key = `${bucket}/${path}`;
-  const now = Date.now();
-  const hit = cache.get(key);
-  if (hit && hit.expires > now + 30_000) return hit.url;
-  const existing = inflight.get(key);
-  if (existing) return existing;
-  // Signed URL caching is reserved for chat attachments, not public photos.
-  const direct = async (): Promise<string | null> => {
-    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, SIGNED_TTL_SECONDS);
-    return error ? null : (data?.signedUrl ?? null);
-  };
-  const p = direct()
-    .then((url) => {
-      inflight.delete(key);
-      if (!url) return null;
-      cache.set(key, { url, expires: now + SIGNED_TTL_SECONDS * 1000 });
-      return url;
-    })
-    .catch(() => {
-      inflight.delete(key);
-      return null;
-    });
-  inflight.set(key, p);
-  return p;
-}
-
+import { chatPhotoUrl } from "@/lib/chat-photo";
+import { useAuth } from "@/lib/auth";
 
 interface Props extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> {
   bucket: "listings" | "avatars" | "chat-images";
@@ -53,7 +24,10 @@ export function StorageImage({ bucket, path, alt = "", className, fallbackClassN
   const imageRef = useRef<HTMLImageElement | null>(null);
   const profile = useNetworkProfile();
   const [visibleKey, setVisibleKey] = useState<string | null>(null);
-  const src = resolved?.key === key ? resolved.url : immediatePhotoSource(bucket, path);
+  const { user } = useAuth();
+  const privateKey = `${key}/${user?.id ?? "signed-out"}`;
+  const resolvedKey = bucket === "chat-images" ? privateKey : key;
+  const src = resolved?.key === resolvedKey ? resolved.url : bucket === "chat-images" ? null : immediatePhotoSource(bucket, path);
 
   useEffect(() => {
     if (profile !== "fast" || rest.loading === "eager" || !imageRef.current || typeof IntersectionObserver === "undefined") return;
@@ -96,15 +70,36 @@ export function StorageImage({ bucket, path, alt = "", className, fallbackClassN
   };
 
   useEffect(() => {
-    if (bucket !== "chat-images" || !path || immediatePhotoSource(bucket, path)) return;
+    if (bucket !== "chat-images" || !path || !user) return;
     let cancelled = false;
-    getSignedUrl(bucket, path).then((url) => {
-      if (cancelled) return;
-      if (!url) setFailedKey(key);
-      else setResolved({ key, url });
-    });
-    return () => { cancelled = true; };
-  }, [bucket, path, key, retry]);
+    let objectUrl: string | null = null;
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (cancelled) return;
+        if (!session || session.user.id !== user.id) throw new Error("Photo unavailable");
+        const response = await fetch(chatPhotoUrl(path), {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          cache: "no-store", signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Photo unavailable");
+        const blob = await response.blob();
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setFailedKey(null);
+        setResolved({ key: privateKey, url: objectUrl });
+      } catch {
+        if (!cancelled) setFailedKey(key);
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [bucket, path, key, privateKey, user?.id, retry]);
 
   if (failedKey === key || !path) {
     return (

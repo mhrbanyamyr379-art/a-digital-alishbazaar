@@ -32,6 +32,7 @@ import { Route as AuthenticatedRecentRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedSecurityRouteImport } from './routes/_authenticated/security'
 import { Route as AuthenticatedSellRouteImport } from './routes/_authenticated/sell'
 import { Route as ApiAssistantRouteImport } from './routes/api/assistant'
+import { Route as ApiChatPhotoRouteImport } from './routes/api/chat-photo'
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
 import { Route as ListingIdRouteImport } from './routes/listing.$id'
 import { Route as SellerIdRouteImport } from './routes/seller.$id'
@@ -159,6 +160,11 @@ const ApiAssistantRoute = ApiAssistantRouteImport.update({
   path: '/api/assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiChatPhotoRoute = ApiChatPhotoRouteImport.update({
+  id: '/api/chat-photo',
+  path: '/api/chat-photo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth_/callback',
   path: '/auth/callback',
@@ -234,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/security': typeof AuthenticatedSecurityRoute
   '/sell': typeof AuthenticatedSellRoute
   '/api/assistant': typeof ApiAssistantRoute
+  '/api/chat-photo': typeof ApiChatPhotoRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/listing/$id': typeof ListingIdRoute
   '/seller/$id': typeof SellerIdRoute
@@ -267,6 +274,7 @@ export interface FileRoutesByTo {
   '/security': typeof AuthenticatedSecurityRoute
   '/sell': typeof AuthenticatedSellRoute
   '/api/assistant': typeof ApiAssistantRoute
+  '/api/chat-photo': typeof ApiChatPhotoRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/listing/$id': typeof ListingIdRoute
   '/seller/$id': typeof SellerIdRoute
@@ -303,6 +311,7 @@ export interface FileRoutesById {
   '/_authenticated/security': typeof AuthenticatedSecurityRoute
   '/_authenticated/sell': typeof AuthenticatedSellRoute
   '/api/assistant': typeof ApiAssistantRoute
+  '/api/chat-photo': typeof ApiChatPhotoRoute
   '/auth_/callback': typeof AuthCallbackRoute
   '/listing/$id': typeof ListingIdRoute
   '/seller/$id': typeof SellerIdRoute
@@ -339,6 +348,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/sell'
     | '/api/assistant'
+    | '/api/chat-photo'
     | '/auth/callback'
     | '/listing/$id'
     | '/seller/$id'
@@ -372,6 +382,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/sell'
     | '/api/assistant'
+    | '/api/chat-photo'
     | '/auth/callback'
     | '/listing/$id'
     | '/seller/$id'
@@ -407,6 +418,7 @@ export interface FileRouteTypes {
     | '/_authenticated/security'
     | '/_authenticated/sell'
     | '/api/assistant'
+    | '/api/chat-photo'
     | '/auth_/callback'
     | '/listing/$id'
     | '/seller/$id'
@@ -433,6 +445,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiAssistantRoute: typeof ApiAssistantRoute
+  ApiChatPhotoRoute: typeof ApiChatPhotoRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   ListingIdRoute: typeof ListingIdRoute
   SellerIdRoute: typeof SellerIdRoute
@@ -605,6 +618,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAssistantRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/chat-photo': {
+      id: '/api/chat-photo'
+      path: '/api/chat-photo'
+      fullPath: '/api/chat-photo'
+      preLoaderRoute: typeof ApiChatPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth_/callback': {
       id: '/auth_/callback'
       path: '/auth/callback'
@@ -737,6 +757,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiAssistantRoute: ApiAssistantRoute,
+  ApiChatPhotoRoute: ApiChatPhotoRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   ListingIdRoute: ListingIdRoute,
   SellerIdRoute: SellerIdRoute,
