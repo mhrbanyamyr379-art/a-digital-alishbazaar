@@ -1,7 +1,7 @@
 import { moderationText } from "@/lib/moderation";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Bell, Check, CheckCheck, Heart, MessageCircle, Package, Star, X, AlertTriangle, BadgeCheck, ShieldCheck, ShoppingBag, Handshake, RefreshCw, Clock } from "lucide-react";
 import { toast } from "sonner";
 
@@ -15,6 +15,8 @@ import { BrandTopBar } from "@/components/TopBar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { PhonePushSettings } from "@/components/PhonePushSettings";
+import { useUnreadNotifications } from "@/hooks/useUnread";
+import { fetchNotificationPage, nextNotificationOffset, type NotificationTab } from "@/lib/notification-pages";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
   component: NotificationsPage,
@@ -29,8 +31,6 @@ export const Route = createFileRoute("/_authenticated/notifications")({
     ],
   }),
 });
-
-const PAGE_SIZE = 30;
 
 interface Notif {
   id: string;
@@ -108,22 +108,15 @@ function NotificationsPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<"all" | "unread" | "read">("all");
-  const [limit, setLimit] = useState(PAGE_SIZE);
+  const [tab, setTab] = useState<NotificationTab>("all");
+  const unreadCount = useUnreadNotifications();
 
-  const { data, isLoading, error, refetch, isFetching } = useQuery({
-    queryKey: ["notifications", user?.id, limit],
+  const { data, isLoading, error, refetch, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
+    queryKey: ["notifications", user?.id, tab],
     enabled: !!user,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("notifications")
-        .select("id,type,title,body,link,read_at,created_at,listing_id,conversation_id,actor_id")
-        .eq("user_id", user!.id)
-        .order("created_at", { ascending: false })
-        .limit(limit);
-      if (error) throw error;
-      return data as Notif[];
-    },
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) => fetchNotificationPage(user!.id, tab, pageParam),
+    getNextPageParam: nextNotificationOffset,
   });
 
   // Single realtime subscription for this page, torn down on unmount. The badge
@@ -152,14 +145,7 @@ function NotificationsPage() {
     qc.invalidateQueries({ queryKey: ["unread-notifications", user.id] });
   };
 
-  const items = useMemo(() => {
-    const all = data ?? [];
-    if (tab === "unread") return all.filter((n) => !n.read_at);
-    if (tab === "read") return all.filter((n) => !!n.read_at);
-    return all;
-  }, [data, tab]);
-
-  const unreadCount = (data ?? []).filter((n) => !n.read_at).length;
+  const items = data?.pages.flatMap((page) => page.items) ?? [];
 
   const markAllRead = async () => {
     if (!user) return;
@@ -345,10 +331,11 @@ function NotificationsPage() {
           );
         })}
 
-        {!error && data && data.length >= limit && (
+        {!error && hasNextPage && (
           <Button
             variant="outline"
-            onClick={() => setLimit((l) => l + PAGE_SIZE)}
+            onClick={() => fetchNextPage()}
+            disabled={isFetchingNextPage}
             className="mx-auto mt-3 min-h-11 px-6 text-sm font-semibold"
           >
             {t("loadMore")}

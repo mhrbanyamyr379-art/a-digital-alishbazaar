@@ -83,3 +83,5 @@
 
 - [x] Fix previous-price delivery to Favorites and Related listing cards only; preserve pricing, card styling and saved ordering.
 - [x] Verify discounted, undiscounted and equal-price saved cards in three languages and related cards at mobile/desktop sizes using intercepted read-only fixtures; 209 tests pass.
+- [x] Fix Notifications account-wide unread count and filter-before-pagination; preserve read/dismiss actions and push delivery.
+- [x] Verify older unread rows, matching tab pagination and account-wide Mark all read in three languages at 414px/1280px with intercepted fixtures; 233 tests pass, no real notifications changed. Physical Android APK not available; not published.
