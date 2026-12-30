@@ -3,7 +3,7 @@ import { Heart } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { formatPrice, timeAgo, toLocalDigits } from "@/lib/format";
 import { getDiscount } from "@/lib/discount";
-import { provinceById } from "@/data/provinces";
+import { provinceById, cityName } from "@/data/provinces";
 import { cn } from "@/lib/utils";
 import { StorageImage } from "@/components/StorageImage";
 import { useNetworkProfile } from "@/lib/network-profile";
@@ -105,7 +105,7 @@ export function ListingCard({
           </div>
         )}
         <div className="mt-auto flex items-center justify-between border-t border-border pt-2 text-[10px] font-mono text-muted-foreground">
-          <span className="truncate">{prov ? locName(prov) : listing.city}</span>
+          <span className="truncate">{prov ? locName(prov) : cityName(listing.province, listing.city, lang)}</span>
           <span className="shrink-0 ps-1">{timeAgo(listing.created_at, lang)}</span>
         </div>
       </div>

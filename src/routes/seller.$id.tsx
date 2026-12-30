@@ -32,7 +32,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { StorageImage } from "@/components/StorageImage";
 import { toLocalDigits, timeAgo, formatPhoneIntl, formatSolarDate } from "@/lib/format";
-import { provinceById } from "@/data/provinces";
+import { provinceById, cityName } from "@/data/provinces";
 import { CATEGORIES, categoryById } from "@/data/categories";
 import { TopBar } from "@/components/TopBar";
 import { ListingCard, ListingCardSkeleton, type ListingCardData } from "@/components/ListingCard";
@@ -796,7 +796,7 @@ function ListingRow({ listing }: { listing: SellerListing }) {
         </div>
         <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
           <span className="truncate">{cat && locName(cat)}</span>
-          <span className="shrink-0 ps-1">{prov ? locName(prov) : listing.city}</span>
+          <span className="shrink-0 ps-1">{prov ? locName(prov) : cityName(listing.province, listing.city, lang)}</span>
         </div>
       </div>
     </a>

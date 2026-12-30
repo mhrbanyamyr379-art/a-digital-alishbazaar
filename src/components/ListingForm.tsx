@@ -24,7 +24,7 @@ import { normalizePhone } from "@/lib/phone";
 
 import { CATEGORIES, CONDITIONS, categoryById } from "@/data/categories";
 import { subcategoriesFor, subcategoryById } from "@/data/subcategories";
-import { PROVINCES, provinceById } from "@/data/provinces";
+import { PROVINCES, provinceById, cityName, cityValue } from "@/data/provinces";
 import { uploadImage } from "@/lib/storage";
 import { StorageImage } from "@/components/StorageImage";
 import { formatPrice, toLocalDigits } from "@/lib/format";
@@ -692,8 +692,8 @@ export function ListingForm({
               </label>
               <input
                 type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
+                value={cityName(province, city, lang)}
+                onChange={(e) => setCity(cityValue(province, e.target.value))}
                 placeholder={t("city")}
                 list="city-suggestions"
                 autoComplete="off"
@@ -702,7 +702,7 @@ export function ListingForm({
               />
               <datalist id="city-suggestions">
                 {prov?.cities.map((c) => (
-                  <option key={c} value={c} />
+                  <option key={c} value={cityName(province, c, lang)} />
                 ))}
               </datalist>
               {!!prov?.cities.length && (
@@ -719,7 +719,7 @@ export function ListingForm({
                           : "border-border bg-background text-muted-foreground hover:border-accent/50",
                       )}
                     >
-                      {c}
+                      {cityName(province, c, lang)}
                     </button>
                   ))}
                 </div>
@@ -809,7 +809,7 @@ export function ListingForm({
             <h3 className="mt-1 font-bold">{title || "—"}</h3>
             <div className="mt-2 space-y-1 text-xs text-muted-foreground">
               <p>{cat ? locName(cat) : "—"}{subcategoryById(category, subcategory) ? ` · ${locName(subcategoryById(category, subcategory)!)}` : customSubcategory.trim() ? ` · ${customSubcategory.trim()}` : ""}{condition ? ` · ${locName(CONDITIONS.find((c) => c.id === condition)!)}` : ""}</p>
-              <p>{prov ? locName(prov) : "—"}{city ? ` · ${city}` : ""}</p>
+              <p>{prov ? locName(prov) : "—"}{city ? ` · ${cityName(province, city, lang)}` : ""}</p>
               <p>{t("contactMethod")}: {t(contactMethod === "both" ? "both" : contactMethod === "call" ? "callOnly" : "chatOnly")}</p>
               {contactMethod !== "chat" && normalizePhone(contactPhone) && (
                 <p dir="ltr" className="text-left">

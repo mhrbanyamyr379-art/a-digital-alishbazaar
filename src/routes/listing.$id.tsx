@@ -14,7 +14,7 @@ import { useAuth } from "@/lib/auth";
 import { dbErrorKey } from "@/lib/db-errors";
 import { formatPrice, timeAgo, toLocalDigits } from "@/lib/format";
 import { StorageImage } from "@/components/StorageImage";
-import { provinceById } from "@/data/provinces";
+import { provinceById, cityName } from "@/data/provinces";
 import { categoryById, CONDITIONS } from "@/data/categories";
 import { subcategoryById } from "@/data/subcategories";
 import { TopBar } from "@/components/TopBar";
@@ -400,7 +400,7 @@ function ListingDetail() {
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <Link to="/" search={{ prov: l.province }} className="flex items-center gap-1">
             <MapPin className="size-3.5" />
-            {prov ? locName(prov) : ""}{l.city ? ` · ${l.city}` : ""}
+            {prov ? locName(prov) : ""}{l.city ? ` · ${cityName(l.province, l.city, lang)}` : ""}
           </Link>
           <span>{timeAgo(l.created_at, lang)}</span>
           <span className="flex items-center gap-1">

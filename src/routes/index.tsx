@@ -10,7 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { CATEGORIES, CONDITIONS, categoryById } from "@/data/categories";
 import { subcategoriesFor, subcategoryById } from "@/data/subcategories";
-import { PROVINCES, provinceById } from "@/data/provinces";
+import { PROVINCES, provinceById, cityName } from "@/data/provinces";
 import { ListingCard, ListingCardSkeleton, type ListingCardData } from "@/components/ListingCard";
 import { Button } from "@/components/ui/button";
 import { BottomNav } from "@/components/BottomNav";
@@ -514,7 +514,7 @@ function ActiveFilterChips({
     const p = provinceById(search.prov);
     if (p) chips.push({ key: "prov", label: locName(p), clear: { prov: "", city: "" } });
   }
-  if (search.city) chips.push({ key: "city", label: search.city, clear: { city: "" } });
+  if (search.city) chips.push({ key: "city", label: cityName(search.prov, search.city, lang), clear: { city: "" } });
   if (search.cond) {
     const c = CONDITIONS.find((x) => x.id === search.cond);
     if (c) chips.push({ key: "cond", label: locName(c), clear: { cond: "" } });
@@ -556,7 +556,7 @@ function ActiveFilterChips({
 }
 
 function ProvinceSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const { t, locName } = useI18n();
+  const { t, locName, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const prov = provinceById(value);
   return (
@@ -610,7 +610,7 @@ function FiltersSheet({
   search: SearchParams;
   onApply: (patch: Partial<SearchParams>) => void;
 }) {
-  const { t, locName } = useI18n();
+  const { t, locName, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const [sort, setSort] = useState(search.sort);
   const [min, setMin] = useState(search.min || "");
@@ -711,7 +711,7 @@ function FiltersSheet({
                 </Chip>
                 {cityOptions.map((c) => (
                   <Chip key={c} active={city === c} onClick={() => setCity(c)}>
-                    {c}
+                    {cityName(search.prov, c, lang)}
                   </Chip>
                 ))}
               </div>
