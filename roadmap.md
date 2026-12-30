@@ -79,3 +79,6 @@
 - [x] Moderation stage 2: durable background signals, seller-owned photo hashes and three-language reports; publication/duplicates/report forgery/rate-limit rollback checks and protected dispatcher verified.
 - [x] Moderation stage 3: prioritized review, mandatory reasons, warnings, reversible removal/restoration, history and moderator controls; live owner panel and intercepted mobile/desktop actions verified; chat/seller false report success fixed.
 - [x] Moderation stage 4: real-review verification/revocation and audit dates; 209 unit tests, rollback-only security tests and three-language Android-sized/desktop checks pass; seller initial-render stability verified. No real seller was marked verified and app not published.
+
+- [x] Fix previous-price delivery to Favorites and Related listing cards only; preserve pricing, card styling and saved ordering.
+- [x] Verify discounted, undiscounted and equal-price saved cards in three languages and related cards at mobile/desktop sizes using intercepted read-only fixtures; 209 tests pass.
