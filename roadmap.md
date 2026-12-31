@@ -86,5 +86,5 @@
 - [x] Fix Notifications account-wide unread count and filter-before-pagination; preserve read/dismiss actions and push delivery.
 - [x] Verify older unread rows, matching tab pagination and account-wide Mark all read in three languages at 414px/1280px with intercepted fixtures; 233 tests pass, no real notifications changed. Physical Android APK not available; not published.
 
-- [ ] Localize existing city/district suggestions and displays in Dari/Pashto/English, preserving stored values, custom text and filters.
-- [ ] Verify all 34 province lists, language switching, canonical filter URLs and create/edit city selection without real writes.
+- [x] Localize all existing city/district choices in 34 provinces for Dari/Pashto/English, preserving stored values, custom text and filters.
+- [x] Verify all 34 province lists, language switching, canonical filters, listing detail and create/edit city selection at 414px/1280px in three languages with intercepted writes; 236 tests pass. Physical Android APK not available; not published.
