@@ -12,7 +12,7 @@ import { authErrorKey } from "@/lib/auth-errors";
 import { getMedianBridge, requestMedianGoogleToken } from "@/lib/median-google";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import logoAsset from "@/assets/logo.png.asset.json";
+import logoAsset from "@/assets/logo.webp.asset.json";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { next?: string } => {

@@ -88,3 +88,7 @@
 
 - [x] Localize all existing city/district choices in 34 provinces for Dari/Pashto/English, preserving stored values, custom text and filters.
 - [x] Verify all 34 province lists, language switching, canonical filters, listing detail and create/edit city selection at 414px/1280px in three languages with intercepted writes; 236 tests pass. Physical Android APK not available; not published.
+
+- [x] Lighten existing logo/welcome/header media (6,134,936 → 851,804 bytes, 86.1% reduction) and remove touch-screen card entrance animation, image transitions and heart-button blur; preserve layout and photo security.
+- [x] Verify native hydration-safe welcome, edge-to-edge coverage, dismissal/return visits and touch scrolling in three languages at 360/390/414/1280px; limited-network/4×CPU repeat visit and 236 regression tests pass. Cold throttled preview did not hydrate within the 15-second check; production/native device timing remains unverified.
+- [ ] Verify startup and sustained scrolling on a physical budget Android phone with the published version — requires the owner's phone; no physical device available and not published automatically.

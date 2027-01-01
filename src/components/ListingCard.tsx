@@ -115,7 +115,7 @@ export function ListingCard({
 
 export function ListingCardSkeleton() {
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card">
+    <div className="listing-card-skeleton flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card">
       <div className="aspect-[4/3] animate-pulse bg-muted" />
       <div className="flex flex-col gap-2 p-3">
         <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />

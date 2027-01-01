@@ -26,8 +26,8 @@ import { StorageImage } from "@/components/StorageImage";
 import { toLocalDigits } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { listingSearchClauses } from "@/lib/listing-search";
-import logoAsset from "@/assets/logo.png.asset.json";
-import headerBgAsset from "@/assets/home-header-bg.png.asset.json";
+import logoAsset from "@/assets/logo.webp.asset.json";
+import headerBgAsset from "@/assets/home-header.webp.asset.json";
 import {
   Sheet,
   SheetContent,
@@ -248,8 +248,8 @@ function Home() {
           alt=""
           aria-hidden="true"
           className="home-header-bg"
-          width={1402}
-          height={1122}
+          width={1254}
+          height={706}
           loading="eager"
           fetchPriority="high"
         />

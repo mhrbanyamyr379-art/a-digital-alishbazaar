@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
-import * as Dialog from "@radix-ui/react-dialog";
+import { useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { dismissWelcome, shouldShowWelcome } from "@/lib/welcome-preference";
-import welcomeImage from "@/assets/alish-welcome.png.asset.json";
+import welcomeImage from "@/assets/alish-welcome.webp.asset.json";
 
 const labels = {
   fa: { title: "خوش آمدید به الیش", enter: "ورود به الیش", close: "بستن صفحه خوش‌آمدگویی" },
@@ -16,6 +15,8 @@ export function WelcomeScreen() {
   const { lang, dir } = useI18n();
   const [open, setOpen] = useState(false);
   const copy = labels[lang];
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     try {
@@ -24,6 +25,13 @@ export function WelcomeScreen() {
       setOpen(true);
     }
   }, []);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
 
   function enter() {
     try {
@@ -35,22 +43,23 @@ export function WelcomeScreen() {
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={(next) => { if (!next) enter(); }}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[300] bg-background" />
-        <Dialog.Content
-          dir={dir}
-          aria-describedby={undefined}
-          className="fixed inset-0 z-[301] h-dvh w-full overflow-hidden bg-primary text-primary-foreground outline-hidden motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 duration-200"
-          onPointerDownOutside={(event) => event.preventDefault()}
-        >
-          <Dialog.Title className="sr-only">{copy.title}</Dialog.Title>
+    <dialog
+      ref={dialogRef}
+      dir={dir}
+      aria-labelledby={titleId}
+      onCancel={(event) => { event.preventDefault(); enter(); }}
+      onClose={enter}
+      className="fixed inset-0 z-[301] m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-primary p-0 text-primary-foreground outline-hidden"
+    >
+      {open && <>
+          <h2 id={titleId} className="sr-only">{copy.title}</h2>
           <img
             src={welcomeImage.url}
             alt={copy.title}
             width={941}
             height={1672}
             fetchPriority="high"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
           <Button
@@ -67,8 +76,7 @@ export function WelcomeScreen() {
               {copy.enter}
             </Button>
           </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+      </>}
+    </dialog>
   );
 }

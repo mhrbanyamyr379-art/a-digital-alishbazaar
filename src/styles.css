@@ -537,7 +537,31 @@ html {
   }
 }
 
+/* Touch screens do not need staggered entrances or repeated glass compositing.
+   Keep layout, colors, native lazy loading and desktop presentation intact. */
+@media (hover: none), (pointer: coarse) {
+  .animate-listing,
+  .listing-card-skeleton .animate-pulse {
+    animation: none;
+  }
+
+  .animate-listing,
+  .animate-listing img {
+    transition: none;
+    transform: none;
+  }
+
+  .animate-listing button {
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-listing,
+  .listing-card-skeleton .animate-pulse {
+    animation: none;
+  }
+
   .alish-home .animate-listing {
     animation: none;
   }

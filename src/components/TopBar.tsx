@@ -2,7 +2,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { ReactNode } from "react";
-import logoAsset from "@/assets/logo.png.asset.json";
+import logoAsset from "@/assets/logo.webp.asset.json";
 
 export function TopBar({ title, right }: { title?: string; right?: ReactNode }) {
   const router = useRouter();
