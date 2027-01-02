@@ -704,7 +704,7 @@ function ChatThread() {
           className="mx-auto mt-3 flex w-[calc(100%-1.5rem)] max-w-4xl items-center gap-3 rounded-lg border border-border bg-card p-2.5 shadow-sm transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
         >
           <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-muted">
-            <StorageImage bucket="listings" path={listing.image} alt="" className="size-full object-cover" />
+            <StorageImage bucket="listings" variant="card" path={listing.image} alt="" className="size-full object-cover" />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">

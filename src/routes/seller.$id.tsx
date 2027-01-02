@@ -777,7 +777,7 @@ function ListingRow({ listing }: { listing: SellerListing }) {
       className="group flex gap-3 overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-sm transition-all hover:border-accent/40 hover:shadow-md"
     >
       <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-muted">
-        <StorageImage bucket="listings" path={listing.image} alt={listing.title} className="size-full object-cover" />
+        <StorageImage bucket="listings" variant="card" path={listing.image} alt={listing.title} className="size-full object-cover" />
         {listing.status === "sold" && (
           <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-[10px] font-black uppercase text-white">
             {t("sold")}

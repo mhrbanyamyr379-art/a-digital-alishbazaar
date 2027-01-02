@@ -68,7 +68,7 @@ function RecentPage() {
           >
             <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-secondary">
               {firstImg(l.listing_images) && (
-                <StorageImage bucket="listings" path={firstImg(l.listing_images)} alt="" className="size-full object-cover" />
+                <StorageImage bucket="listings" variant="card" path={firstImg(l.listing_images)} alt="" className="size-full object-cover" />
               )}
             </div>
             <div className="min-w-0">

@@ -95,3 +95,6 @@
 - [x] Fix first-tap native Google sign-in with bounded cancellable bridge readiness waiting; preserve browser login and account security.
 - [x] Verify delayed/missing bridge, cancellation, retry and browser isolation in three-language Android-sized checks; 241 tests pass, build OK and independent review clean.
 - [ ] Verify cold-start Google account selection on the owner's installed Android app after publication — physical device unavailable; no live Google account selection was performed here.
+
+- [ ] Add paired lightweight listing-card photos while preserving originals, legacy files and per-request visibility checks.
+- [ ] Verify uploads, fallback, revocation and Android-sized strong/weak-network card/detail display.

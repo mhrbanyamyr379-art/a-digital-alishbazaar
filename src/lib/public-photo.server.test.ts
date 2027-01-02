@@ -26,8 +26,7 @@ function request(bucket = "listings", photo = path) {
   return new Request(`https://alish.example/api/public/photo?bucket=${bucket}&path=${encodeURIComponent(photo)}`);
 }
 
-describe("public photo request-time access revocation", () => {
-  beforeEach(() => {
+beforeEach(() => {
     vi.clearAllMocks();
     mocks.status = "active";
     mocks.banned = false;
@@ -54,6 +53,7 @@ describe("public photo request-time access revocation", () => {
     });
   });
 
+describe("public photo request-time access revocation", () => {
   it.each(["listings", "avatars"])("delivers %s bytes without reusable tokens or caches", async (bucket) => {
     const response = await servePublicPhoto(request(bucket));
     expect(response.status).toBe(200);
@@ -104,6 +104,53 @@ describe("public photo request-time access revocation", () => {
   it("does not read storage after a failed authorization lookup", async () => {
     mocks.lookupError = true;
     expect((await servePublicPhoto(request())).status).toBe(404);
+    expect(mocks.download).not.toHaveBeenCalled();
+  });
+});
+
+describe("authorized lightweight listing cards", () => {
+  const paired = `${owner}/listing/22222222-2222-4222-8222-222222222222.full.webp`;
+  const card = paired.replace(".full.webp", ".card");
+  function cardRequest(photo = paired) {
+    return new Request(request("listings", photo).url + "&variant=card");
+  }
+  beforeEach(() => {
+    mocks.status = "active";
+    mocks.owner = owner;
+    mocks.reference = paired;
+    mocks.lookupError = false;
+    mocks.download.mockReset().mockResolvedValue({ data: new Blob(["small"], { type: "image/webp" }), error: null });
+  });
+  it("serves smaller bytes after checking the original reference", async () => {
+    const response = await servePublicPhoto(cardRequest());
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("small");
+    expect(mocks.download).toHaveBeenCalledWith(card);
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
+  });
+  it("keeps detail on the original and falls back when a derivative is missing", async () => {
+    await servePublicPhoto(request("listings", paired));
+    expect(mocks.download).toHaveBeenLastCalledWith(paired);
+    mocks.download.mockResolvedValueOnce({ data: null, error: { message: "missing" } });
+    expect((await servePublicPhoto(cardRequest())).status).toBe(200);
+    expect(mocks.download).toHaveBeenLastCalledWith(paired);
+  });
+  it("uses one download for legacy images", async () => {
+    mocks.reference = path;
+    mocks.download.mockClear();
+    expect((await servePublicPhoto(cardRequest(path))).status).toBe(200);
+    expect(mocks.download).toHaveBeenCalledTimes(1);
+    expect(mocks.download).toHaveBeenCalledWith(path);
+  });
+  it("revokes the derivative after moderation or replacement and rejects direct sibling references", async () => {
+    expect((await servePublicPhoto(cardRequest())).status).toBe(200);
+    mocks.download.mockClear();
+    mocks.status = "suspended";
+    expect((await servePublicPhoto(cardRequest())).status).toBe(404);
+    mocks.status = "active";
+    expect((await servePublicPhoto(cardRequest(card))).status).toBe(404);
+    mocks.reference = path;
+    expect((await servePublicPhoto(cardRequest())).status).toBe(404);
     expect(mocks.download).not.toHaveBeenCalled();
   });
 });

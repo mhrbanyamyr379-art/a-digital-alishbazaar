@@ -1,4 +1,4 @@
-import { photoPathSchema } from "./public-photo";
+import { listingCardPath, photoPathSchema } from "./public-photo";
 
 /** Privileged file reads must first prove the upload owner authorized public display. */
 export async function authorizedPhotoClient(bucket: "listings" | "avatars", path: string) {
@@ -30,7 +30,15 @@ export async function servePublicPhoto(request: Request): Promise<Response> {
     // Re-query current visibility on EVERY request, including saved URLs.
     const client = await authorizedPhotoClient(bucket, path.data);
     if (!client) return unavailable();
-    const { data: image, error } = await client.storage.from(bucket).download(path.data);
+    // Authorization always uses the referenced ORIGINAL, never a user-supplied
+    // derivative path. The sibling stays in the same seller/listing folder.
+    const cardPath = bucket === "listings" && url.searchParams.get("variant") === "card"
+      ? listingCardPath(path.data) : null;
+    let result = await client.storage.from(bucket).download(cardPath ?? path.data);
+    if (cardPath && (result.error || !result.data)) {
+      result = await client.storage.from(bucket).download(path.data);
+    }
+    const { data: image, error } = result;
     if (error || !image) return unavailable();
     // No redirect or signed storage URL escapes this handler.
     return new Response(image, {

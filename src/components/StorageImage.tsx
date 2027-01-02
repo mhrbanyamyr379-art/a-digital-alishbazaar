@@ -11,10 +11,11 @@ interface Props extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> {
   bucket: "listings" | "avatars" | "chat-images";
   path?: string | null;
   fallbackClassName?: string;
+  variant?: "original" | "card";
 }
 
-export function StorageImage({ bucket, path, alt = "", className, fallbackClassName, ...rest }: Props) {
-  const key = `${bucket}/${path ?? ""}`;
+export function StorageImage({ bucket, path, alt = "", className, fallbackClassName, variant = "original", ...rest }: Props) {
+  const key = `${bucket}/${path ?? ""}/${variant}`;
   const [resolved, setResolved] = useState<{ key: string; url: string } | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
@@ -27,7 +28,7 @@ export function StorageImage({ bucket, path, alt = "", className, fallbackClassN
   const { user } = useAuth();
   const privateKey = `${key}/${user?.id ?? "signed-out"}`;
   const resolvedKey = bucket === "chat-images" ? privateKey : key;
-  const src = resolved?.key === resolvedKey ? resolved.url : bucket === "chat-images" ? null : immediatePhotoSource(bucket, path);
+  const src = resolved?.key === resolvedKey ? resolved.url : bucket === "chat-images" ? null : immediatePhotoSource(bucket, path, variant);
 
   useEffect(() => {
     if (profile !== "fast" || rest.loading === "eager" || !imageRef.current || typeof IntersectionObserver === "undefined") return;
@@ -36,7 +37,7 @@ export function StorageImage({ bucket, path, alt = "", className, fallbackClassN
         setVisibleKey(key);
         observer.disconnect();
       }
-    }, { rootMargin: "0px" });
+    }, { rootMargin: "400px" });
     observer.observe(imageRef.current);
     return () => observer.disconnect();
   }, [profile, key, rest.loading, src]);

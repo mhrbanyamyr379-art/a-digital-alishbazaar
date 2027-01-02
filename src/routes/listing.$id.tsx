@@ -369,7 +369,7 @@ function ListingDetail() {
                 i === active ? "border-accent" : "border-transparent",
               )}
             >
-              <StorageImage bucket="listings" path={im.url} alt="" className="size-full object-cover" />
+              <StorageImage bucket="listings" variant="card" path={im.url} alt="" className="size-full object-cover" />
             </button>
           ))}
         </div>

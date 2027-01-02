@@ -50,6 +50,7 @@ export function ListingCard({
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         <StorageImage
           bucket="listings"
+          variant="card"
           path={listing.image}
           alt={listing.title}
           className={cn(
