@@ -92,3 +92,6 @@
 - [x] Lighten existing logo/welcome/header media (6,134,936 → 851,804 bytes, 86.1% reduction) and remove touch-screen card entrance animation, image transitions and heart-button blur; preserve layout and photo security.
 - [x] Verify native hydration-safe welcome, edge-to-edge coverage, dismissal/return visits and touch scrolling in three languages at 360/390/414/1280px; limited-network/4×CPU repeat visit and 236 regression tests pass. Cold throttled preview did not hydrate within the 15-second check; production/native device timing remains unverified.
 - [ ] Verify startup and sustained scrolling on a physical budget Android phone with the published version — requires the owner's phone; no physical device available and not published automatically.
+- [x] Fix first-tap native Google sign-in with bounded cancellable bridge readiness waiting; preserve browser login and account security.
+- [x] Verify delayed/missing bridge, cancellation, retry and browser isolation in three-language Android-sized checks; 241 tests pass, build OK and independent review clean.
+- [ ] Verify cold-start Google account selection on the owner's installed Android app after publication — physical device unavailable; no live Google account selection was performed here.

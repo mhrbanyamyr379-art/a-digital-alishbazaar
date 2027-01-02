@@ -22,7 +22,7 @@
 - Mount one shared Copy Link fallback at the root; prioritize Median sharePage({url, text}), then browser sharing when the bridge is unavailable, and never auto-copy or claim completion from Median's callback-free dispatch. A global in-flight guard and short bridge handoff debounce prevent rapid duplicate menus without inventing dismissal events.
 
 - PWA: public/manifest.json is the manifest; vite-plugin-pwa (generateSW) builds /sw.js; register only via src/lib/register-sw.ts, which refuses dev/iframe/Lovable preview hosts — so previews never get stale cached code.
-- Native Google sign-in uses the capability-checked Median callback adapter in `src/lib/median-google.ts` and the existing auth client ID-token exchange; keep web OAuth unchanged so native failures never trigger an embedded-web redirect.
+- Native Google sign-in uses app identity independently of readiness, bounded cancellable capability waiting in `src/lib/median-google.ts` and the existing ID-token exchange; keep browser OAuth gesture-direct and never fall back to embedded web OAuth in a known native app.
 - Chat may read only the caller's own blocking choices; keep reverse-block lookups retired and enforce blocked delivery in the database with a generic failure to protect private decisions.
 
 - Keep localized taxonomy in src/data/categories.ts and src/data/subcategories.ts and mirror slug pairs/order in public.subcategories; preserve existing slugs and shared subcategories to protect listing references.

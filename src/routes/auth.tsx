@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { normalizePhone, phoneAuthErrorKey } from "@/lib/phone";
 import { authErrorKey } from "@/lib/auth-errors";
-import { getMedianBridge, requestMedianGoogleToken } from "@/lib/median-google";
+import { isMedianApp, waitForMedianGoogleBridge, requestMedianGoogleToken } from "@/lib/median-google";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import logoAsset from "@/assets/logo.webp.asset.json";
@@ -191,9 +191,13 @@ function AuthPage() {
 
   const [googleLoading, setGoogleLoading] = useState(false);
   const googleBusy = useRef(false);
+  const googleAttempt = useRef<AbortController | null>(null);
+  useEffect(() => () => googleAttempt.current?.abort(), []);
   const google = async () => {
     if (googleBusy.current) return;
     googleBusy.current = true;
+    const attempt = new AbortController();
+    googleAttempt.current = attempt;
     setGoogleLoading(true);
     try {
       if (typeof navigator !== "undefined" && !navigator.onLine) {
@@ -206,9 +210,15 @@ function AuthPage() {
           localStorage.setItem("alish:auth-next", next);
         }
       } catch { /* storage blocked */ }
-      const median = getMedianBridge(typeof window === "undefined" ? undefined : window);
-      if (median) {
+      if (isMedianApp(window, navigator.userAgent)) {
+        const median = await waitForMedianGoogleBridge(window, attempt.signal);
+        if (attempt.signal.aborted) return;
+        if (!median) {
+          toast.error(t("errGoogle"));
+          return;
+        }
         const native = await requestMedianGoogleToken(median);
+        if (attempt.signal.aborted) return;
         if (native.status === "cancelled") return;
         if (native.status === "error") {
           toast.error(t("errGoogle"));
@@ -241,7 +251,7 @@ function AuthPage() {
       toast.error(t("errGoogle"));
     } finally {
       googleBusy.current = false;
-      setGoogleLoading(false);
+      if (!attempt.signal.aborted) setGoogleLoading(false);
     }
   };
 
